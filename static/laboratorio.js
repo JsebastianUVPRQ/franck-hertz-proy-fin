@@ -412,6 +412,9 @@ function settingsChanged() {
   );
 }
 function renderBank() {
+  const { temperature, brake, start, end } = state.settings;
+  $("settings-summary").textContent =
+    `${fmt(temperature)} °C · freno ${fmt(brake)} V · barrido ${fmt(start)}–${fmt(end)} V`;
   $("temperature-out").textContent = fmt(state.settings.temperature) + " °C";
   $("brake-out").textContent = fmt(state.settings.brake) + " V";
   $("probe-out").textContent = fmt(state.probeVoltage) + " V";
@@ -452,9 +455,17 @@ $("probe").onclick = () =>
     voltage: state.probeVoltage,
   });
 $("scan").onclick = () => {
-  for (const name of Object.keys(defaults))
-    if (!$(name).reportValidity() || $(name).value === "") return;
+  for (const name of Object.keys(defaults)) {
+    const field = $(name);
+    if (!field.checkValidity() || field.value === "") {
+      $("controls").open = true;
+      field.focus();
+      field.reportValidity();
+      return;
+    }
+  }
   if (state.settings.start >= state.settings.end) {
+    $("controls").open = true;
     notify("El voltaje final debe superar al inicial.");
     $("end").focus();
     return;
@@ -638,7 +649,7 @@ function renderNotes() {
   const list = $("pairs");
   list.replaceChildren();
   if (!state.pairs.length)
-    list.textContent = "Coloca A y B en el banco y pulsa «Anotar intervalo».";
+    list.textContent = "Coloca A y B en el simulador y pulsa «Anotar intervalo».";
   state.pairs.forEach((p, i) => {
     const r = state.runs.find((run) => run.id === p.run);
     if (!r) return;
@@ -767,7 +778,9 @@ async function loadGuide() {
   }
 }
 const compactBench = matchMedia("(max-width: 1023px)");
-const fitControls = () => { $("controls").open = !compactBench.matches; };
+const fitControls = () => {
+  $("controls").open = !compactBench.matches;
+};
 fitControls();
 compactBench.addEventListener("change", fitControls);
 fillRunSelectors();

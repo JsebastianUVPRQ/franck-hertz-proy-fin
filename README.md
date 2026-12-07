@@ -15,7 +15,7 @@ Abre la dirección local que indica Streamlit. Python calcula el transporte elec
 
 ## Primera medición
 
-1. Escribe tu predicción y abre el banco.
+1. Escribe tu predicción y abre el simulador.
 2. Toma una serie con entrada nula, ajusta la corrección en pA y comprueba el cero con otra serie.
 3. Adquiere un barrido de 0 a 30 V a 175 °C, con frenado de 1,6 V y paso de 0,2 V.
 4. Coloca A y B en dos mínimos vecinos. Anota otro intervalo, estima su incertidumbre y contrasta las corridas a 35 °C y hasta 55 V.
@@ -30,4 +30,15 @@ python -m unittest discover -s tests -v
 ```
 
 Las pruebas cubren la separación entre mínimos, el control frío, la saturación, la corrección de cero, la lectura puntual y la reproducibilidad con semilla.
+
+Para verificar el desplazamiento con rueda, teclado y gesto táctil, inicia Streamlit y ejecuta las pruebas de navegador. En PowerShell:
+
+```powershell
+python -m pip install playwright
+python -m playwright install chromium
+$env:FH_BROWSER_TEST_URL = "http://localhost:8501"
+python -m unittest discover -s tests -p test_responsive.py -v
+```
+
+Ajusta la URL al puerto de tu instancia. Si ya tienes Google Chrome, puedes usarlo definiendo `FH_BROWSER_CHANNEL` como `chrome`.
 

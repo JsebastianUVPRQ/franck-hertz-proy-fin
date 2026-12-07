@@ -17,7 +17,7 @@
         </button>
         <nav aria-label="Navegación principal">
           <button data-go="inicio" aria-current="page"><i data-icon="orbit"></i>Exploración</button>
-          <button data-go="banco"><i data-icon="sliders"></i><span class="full-label">Banco experimental</span><span class="short-label">Banco</span></button>
+          <button data-go="banco"><i data-icon="sliders"></i>Simulador</button>
           <button data-go="cuaderno"><i data-icon="notebook"></i>Cuaderno</button>
         </nav>
         <button class="guide-link" data-go="guia" aria-label="Guía y modelo">
@@ -39,7 +39,7 @@
             </p>
             <div class="actions">
               <button class="primary" data-go="banco">
-                <i data-icon="sliders"></i>Abrir el banco</button
+                <i data-icon="sliders"></i>Abrir el simulador</button
               ><button class="secondary" data-go="historia">
                 <i data-icon="history"></i>Contexto histórico
               </button>
@@ -159,7 +159,7 @@
           <div class="pred-form">
             <label for="prediction">Tu predicción</label
             ><textarea id="prediction" rows="3" placeholder="Espero que la corriente…"></textarea
-            ><button class="primary" data-go="banco">Continuar al banco</button>
+            ><button class="primary" data-go="banco">Continuar al simulador</button>
           </div>
         </div>
       </section>
@@ -168,71 +168,80 @@
         <div class="eyebrow"><span class="rule"></span>02 / Medición</div>
         <div class="section-line">
           <div>
-            <h1>Banco experimental</h1>
+            <h1>Simulador de <span class="experiment-name">Franck–Hertz</span></h1>
             <p>Prepara el tubo, verifica el cero y adquiere una curva de corriente.</p>
           </div>
           <button class="secondary" data-go="guia"><i data-icon="book"></i>Miniguía</button>
         </div>
         <div class="bench">
           <aside class="panel instrument-controls" aria-label="Operación del equipo">
-          <details class="controls" id="controls" open>
-            <summary><i data-icon="sliders"></i> Mandos del equipo</summary>
-            <div class="control-body">
-              <div class="field">
-                <label for="temperature"
-                  >Temperatura del horno <output id="temperature-out"></output></label
-                ><input type="range" id="temperature" min="25" max="210" value="175" step="1" />
-                <div class="ends"><span>25 °C</span><span>210 °C</span></div>
-              </div>
-              <div class="field">
-                <label for="brake">Voltaje de frenado <output id="brake-out"></output></label
-                ><input type="range" id="brake" min="0" max="4" value="1.6" step="0.1" />
-                <div class="ends"><span>0 V</span><span>4 V</span></div>
-              </div>
-              <div class="field">
-                <label for="probe-voltage"
-                  >Aceleración manual <output id="probe-out"></output></label
-                ><input
-                  type="range"
-                  id="probe-voltage"
-                  min="0"
-                  max="60"
-                  step="0.1"
-                  value="12"
-                /><button class="secondary wide" id="probe">Leer un punto</button>
-              </div>
-              <fieldset>
-                <legend>Barrido de aceleración</legend>
-                <div class="two">
-                  <label
-                    >Inicio (V)<input
-                      id="start"
-                      type="number"
-                      min="0"
-                      max="59"
-                      value="0"
-                      step="0.1" /></label
-                  ><label
-                    >Fin (V)<input id="end" type="number" min="1" max="60" value="30" step="0.1"
-                  /></label>
+            <details class="controls" id="controls" open>
+              <summary>
+                <i data-icon="sliders"></i> Mandos del equipo
+                <small id="settings-summary"></small>
+              </summary>
+              <div class="control-body">
+                <div class="field">
+                  <label for="temperature"
+                    >Temperatura del horno <output id="temperature-out"></output></label
+                  ><input type="range" id="temperature" min="25" max="210" value="175" step="1" />
+                  <div class="ends"><span>25 °C</span><span>210 °C</span></div>
                 </div>
-                <label
-                  >Paso (V)<select id="step">
-                    <option value="0.1">0,1</option>
-                    <option value="0.2" selected>0,2</option>
-                    <option value="0.5">0,5</option>
-                    <option>1</option>
-                  </select></label
-                >
-              </fieldset>
-            </div>
-          </details>
+                <div class="field">
+                  <label for="brake">Voltaje de frenado <output id="brake-out"></output></label
+                  ><input type="range" id="brake" min="0" max="4" value="1.6" step="0.1" />
+                  <div class="ends"><span>0 V</span><span>4 V</span></div>
+                </div>
+                <div class="field">
+                  <label for="probe-voltage"
+                    >Aceleración manual <output id="probe-out"></output></label
+                  ><input
+                    type="range"
+                    id="probe-voltage"
+                    min="0"
+                    max="60"
+                    step="0.1"
+                    value="12"
+                  /><button class="secondary wide" id="probe">Leer un punto</button>
+                </div>
+                <fieldset>
+                  <legend>Barrido de aceleración</legend>
+                  <div class="two">
+                    <label
+                      >Inicio (V)<input
+                        id="start"
+                        type="number"
+                        required
+                        min="0"
+                        max="59"
+                        value="0"
+                        step="0.1" /></label
+                    ><label
+                      >Fin (V)<input
+                        id="end"
+                        type="number"
+                        required
+                        min="1"
+                        max="60"
+                        value="30"
+                        step="0.1"
+                    /></label>
+                  </div>
+                  <label
+                    >Paso (V)<select id="step">
+                      <option value="0.1">0,1</option>
+                      <option value="0.2" selected>0,2</option>
+                      <option value="0.5">0,5</option>
+                      <option>1</option>
+                    </select></label
+                  >
+                </fieldset>
+              </div>
+            </details>
             <div class="bench-actions">
               <button class="secondary" id="open-cal">
                 <i data-icon="target"></i>Calibrar cero</button
-              ><button class="primary" id="scan">
-                <i data-icon="play"></i>Adquirir barrido
-              </button>
+              ><button class="primary" id="scan"><i data-icon="play"></i>Adquirir barrido</button>
               <p class="small" id="config-state">Ajustes listos para la primera corrida.</p>
             </div>
           </aside>
@@ -346,7 +355,7 @@
             <p>Confronta tu predicción con los intervalos que has medido.</p>
           </div>
           <button class="secondary" data-go="banco">
-            <i data-icon="sliders"></i>Volver al banco
+            <i data-icon="sliders"></i>Volver al simulador
           </button>
         </div>
         <div class="note-grid">
@@ -422,13 +431,13 @@
           >
         </div>
         <div id="guide-body" class="guide-body"></div>
-        <button class="primary" data-go="banco">Volver al banco</button>
+        <button class="primary" data-go="banco">Volver al simulador</button>
       </section>
-    <footer>
-      <div class="wrap">
-        <span>Laboratorio de física · Franck–Hertz</span><span>Física Fundamental V</span>
-      </div>
-    </footer>
+      <footer>
+        <div class="wrap">
+          <span>Laboratorio de física · Franck–Hertz</span><span>Física Fundamental V</span>
+        </div>
+      </footer>
     </main>
     <dialog id="cal-dialog">
       <div class="panel-head">
