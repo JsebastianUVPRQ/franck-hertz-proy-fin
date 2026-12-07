@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Franck–Hertz · Documento de soporte</title>
+    <style>
+      html {
+        font:
+          17px/1.65 system-ui,
+          sans-serif;
+        color: #142a3d;
+        background: #fbfcfd;
+      }
+      body {
+        max-width: 820px;
+        margin: auto;
+        padding: 2rem 1rem;
+      }
+      h1 {
+        line-height: 1.1;
+      }
+      summary {
+        font-size: 1.3rem;
+        font-weight: 650;
+        cursor: pointer;
+      }
+      details {
+        padding: 1rem 0;
+        border-bottom: 1px solid #abb8bf;
+      }
+      a {
+        color: #176084;
+      }
+      .equation {
+        background: #eaf2f5;
+        padding: 0.65rem 1rem;
+        overflow-wrap: anywhere;
+      }
+      h3 {
+        margin-bottom: 0.35rem;
+      }
+      p {
+        margin: 0.5rem 0 1rem;
+      }
+      @media print {
+        details {
+          break-inside: auto;
+        }
+        summary {
+          list-style: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Franck–Hertz · Documento de soporte</h1>
+      <p>Física Fundamental V · Laboratorio virtual con vapor de mercurio</p>
+    </header>
+    <main>
+      <details open>
+        <summary>1. Contexto histórico y relevancia</summary>
+        <p>
+          En el problema clásico planteado en el curso, los electrones pueden ceder una fracción
+          continua de su energía cinética. Se esperaría que la corriente recogida creciera al
+          aumentar el voltaje acelerador. Una serie de disminuciones aproximadamente equidistantes
+          exige explicar por qué hay energías privilegiadas.
+        </p>
+        <p>
+          Franck y Hertz bombardearon vapor de mercurio con electrones en 1914. La corriente
+          descendía repetidamente. Al principio interpretaron el umbral como ionización. La
+          interpretación posterior fue la excitación de los estados internos del átomo. La energía
+          cinética de los electrones libres puede variar continuamente. El intercambio con ciertos
+          estados ligados introduce pérdidas discretas.
+        </p>
+        <p>
+          La medida conecta dos escalas. Si una colisión inelástica ocurre cerca de la rejilla, al
+          electrón puede faltarle energía para superar el frenado. Al aumentar el voltaje vuelve a
+          ganar energía y puede excitar otro átomo. Por eso interesa la separación entre mínimos
+          consecutivos. El primer mínimo también depende del potencial de contacto y del sistema de
+          lectura.
+        </p>
+        <p>
+          Fuentes de contexto y de la medición.
+          <a
+            href="https://www.nobelprize.org/uploads/2018/06/franck-lecture.pdf"
+            target="_blank"
+            rel="noreferrer"
+            >Conferencia Nobel de James Franck</a
+          >
+          ·
+          <a
+            href="https://www.aps.org/apsnews/2017/04/this-month-in-physics-history"
+            target="_blank"
+            rel="noreferrer"
+            >American Physical Society</a
+          >
+          ·
+          <a
+            href="https://physics.randolphcollege.edu/psheldon/classes/p3332/Labs/f-hertz/f-hertz.html"
+            target="_blank"
+            rel="noreferrer"
+            >Guía experimental de Randolph College</a
+          >.
+        </p>
+      </details>
+
+      <details>
+        <summary>2. Modelo físico y matemático</summary>
+        <h3>Vapor y transporte</h3>
+        <p>
+          El horno admite de 25 a 210 °C. Se supone vapor saturado e ideal en equilibrio con la
+          temperatura del control. T se expresa en kelvin. La correlación de Antoine da la presión
+          en bar y se multiplica por 10⁵ para calcular la densidad numérica n en m⁻³.
+          <a
+            href="https://webbook.nist.gov/cgi/cbook.cgi?ID=C7439976&amp;Mask=4#Thermo-Phase"
+            target="_blank"
+            rel="noreferrer"
+            >Coeficientes de Hg, NIST Chemistry WebBook</a
+          >.
+        </p>
+        <p class="equation">
+          log₁₀(P/bar) = 4,85767 − 3007,129/(T − 10,001)<br />n = P(Pa)/(k<sub>B</sub>T)
+        </p>
+        <p>
+          El cálculo en Python divide la región aceleradora de 1 cm en 144 tramos. La caída efectiva
+          es U = máx(Vₐ − 1,15 V, 0). Ocho cuantiles medios equiprobables de una distribución
+          exponencial de media 0,23 eV representan las energías iniciales E₀. Para cada punto del
+          barrido se propaga la probabilidad de haber excitado k átomos. La posición x va del cátodo
+          a la rejilla.
+        </p>
+        <p class="equation">
+          E(x,k) = E₀ + e U x/L − k E<sub>exc</sub><br />p = 1 − exp(−nσ Δx), para E ≥ E<sub
+            >exc</sub
+          >
+        </p>
+        <p>
+          Se usa un canal efectivo con E<sub>exc</sub> = 4,89 eV y σ = 1,4 × 10⁻²⁰ m² por encima del
+          umbral. Por debajo, la probabilidad de excitación es cero. En cada tramo una fracción p
+          pasa del estado k al estado k + 1. La sección eficaz es un parámetro efectivo elegido para
+          resolver las oscilaciones en la escala de este instrumento.
+        </p>
+        <p>
+          En la rejilla, cada población se pondera con una transmisión que crece linealmente de cero
+          a uno entre Vᵣ − 0,2 y Vᵣ + 0,2 en energía expresada en eV. F es la fracción total
+          transmitida. La corriente de emisión y recolección se representa mediante una envolvente
+          que crece con U.
+        </p>
+        <p class="equation">I<sub>col</sub> = 165 pA · [1 − exp(−U/14 V)] · F</p>
+        <h3>Lectura instrumental y sobreescala</h3>
+        <p>
+          Antes de cuantizar se suman el desplazamiento de cero de +2,7 pA y una muestra
+          independiente de ruido térmico, y se resta la corrección manual. El ruido gaussiano de
+          media cero corresponde a una resistencia equivalente de 100 MΩ, electrónica a 300 K y
+          ancho de banda de 5 kHz. Su desviación es aproximadamente 0,91 pA. El instrumento redondea
+          a 0,1 pA y limita la lectura a ±200 pA. La llegada al fondo de escala se marca en la
+          muestra.
+        </p>
+        <p class="equation">
+          σ<sub>I</sub> = √(4k<sub>B</sub>T<sub>el</sub>B/R)<br />I<sub>lectura</sub> =
+          limitar[redondear(I<sub>col</sub> + I<sub>d</sub> + 2,7 pA − corrección + ruido)]
+        </p>
+        <p>
+          Por encima de 38 V se añade una contribución fenomenológica de descarga. Se usa f = mín[1,
+          n(T)/n(175 °C)]. La regla reproduce el aumento de corriente que excede el rango del
+          medidor. Los voltajes de inicio y la escala exponencial pertenecen al simulador.
+        </p>
+        <p class="equation">I<sub>d</sub> = 12 pA · f · {exp[máx(Vₐ − 38 V, 0)/(3 V)] − 1}</p>
+        <p>
+          Las corridas independientes comparten el transporte determinista. La semilla NumPy PCG64
+          identifica la realización del ruido y se conserva en el CSV. La trayectoria animada del
+          visor es ilustrativa. Las corrientes de la tabla y de la curva proceden del mismo cálculo
+          de transporte.
+        </p>
+      </details>
+
+      <details>
+        <summary>3. Manual y miniguía de uso</summary>
+        <ol>
+          <li>
+            <b>Predice.</b> En Exploración abre «Formular predicción». Describe qué debería pasar al
+            subir la aceleración. El texto queda en el cuaderno de la pestaña.
+          </li>
+          <li>
+            <b>Verifica el cero.</b> En el banco abre «Calibrar cero» y pulsa «Tomar serie de cero».
+            Con la entrada desconectada, observa doce lecturas. Suma el promedio residual a la
+            corrección vigente y toma una segunda serie. Compara promedio y dispersión antes de
+            volver a «Medir corriente».
+          </li>
+          <li>
+            <b>Sondea el tubo.</b> Mueve «Aceleración manual» entre 0 y 60 V y pulsa «Leer un
+            punto». El picoamperímetro mide en ese voltaje, con la temperatura y el frenado activos.
+            La lectura pasa al cuaderno. El frenado admite de 0 a 4 V.
+          </li>
+          <li>
+            <b>Examina un electrón.</b> Abre «Examinar la energía de un electrón» y desplaza el
+            instante del recorrido. El punto en el tubo y el marcador del perfil energético avanzan
+            juntos. Cerrar el panel reanuda la animación cuando el navegador permite movimiento.
+          </li>
+          <li>
+            <b>Adquiere la referencia.</b> Usa 175 °C, frenado de 1,6 V y barrido de 0 a 30 V en
+            pasos de 0,2 V. Pulsa «Adquirir barrido». Estos ajustes resuelven al menos tres valles.
+            El paso final puede ser menor cuando el intervalo elegido no es múltiplo del paso.
+          </li>
+          <li>
+            <b>Mide.</b> Inspecciona con el puntero, las flechas del teclado, el deslizador o una
+            fila de la tabla. Coloca A en un mínimo y B en el siguiente. Pulsa «Anotar intervalo» y
+            calcula la diferencia en el cuaderno. Repite con otra pareja y registra ΔE ≈ e · ΔV.
+            Escribe una incertidumbre que puedas defender a partir del paso, el ancho del valle y la
+            dispersión entre repeticiones.
+          </li>
+          <li>
+            <b>Repite y contrasta.</b> Primero repite sin tocar los ajustes. Baja después el horno a
+            35 °C y adquiere otra corrida. Recupera 175 °C, extiende el extremo superior a 55 V y
+            vuelve a adquirir. El selector «Comparar con» superpone la referencia y la curva activa.
+            Las marcas ▲ señalan sobreescala.
+          </li>
+          <li>
+            <b>Conserva la evidencia.</b> Exporta el CSV de cada corrida y descarga el cuaderno con
+            las calibraciones, las marcas, la estimación y la conclusión. El trabajo se conserva al
+            recargar la misma pestaña.
+          </li>
+        </ol>
+      </details>
+
+      <details>
+        <summary>4. Supuestos y límites de validez</summary>
+        <p>
+          <b>Régimen de referencia.</b> Campo acelerador uniforme, transporte longitudinal y vapor
+          en equilibrio térmico. Se representan las excitaciones del mercurio con un único umbral
+          eficaz. Las colisiones elásticas angulares, la carga espacial, la geometría detallada y
+          los demás niveles del Hg quedan fuera del modelo. La forma de los picos depende también
+          del potencial de contacto y del frenado.
+        </p>
+        <p>
+          <b>Horno frío.</b> Cae la presión de vapor y crece el camino libre medio. Pocos electrones
+          excitan un átomo durante el recorrido. Puede medirse corriente y, al mismo tiempo,
+          perderse la periodicidad necesaria para inferir la separación energética.
+        </p>
+        <p>
+          <b>Voltaje alto.</b> La contribución de descarga puede llevar el amplificador al tope de
+          su rango. Las muestras sucesivas en el límite ocultan la corriente subyacente y se deben
+          tratar como recortadas. Esta ley fenomenológica describe la pérdida de la medición. Un
+          cálculo de ionización y ruptura de un tubo real requiere una descripción del plasma y de
+          la geometría.
+        </p>
+        <p>
+          <b>Resolución e incertidumbre.</b> Un barrido grueso puede saltarse el fondo de un valle.
+          El ruido hace que cambie la muestra más baja entre repeticiones. Mueve cada cursor a los
+          extremos todavía plausibles, repite el intervalo y anota su variación. Un cero sistemático
+          en corriente puede sesgar las lecturas aun cuando la dispersión sea pequeña.
+        </p>
+        <p>
+          La portada es una recreación visual generada para este laboratorio. El esquema operativo
+          muestra un electrón posible. Las distancias y velocidades de esa ilustración se adaptan
+          para hacer visible el proceso.
+        </p>
+      </details>
+    </main>
+  </body>
+</html>

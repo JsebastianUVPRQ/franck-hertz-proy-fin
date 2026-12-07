@@ -43,10 +43,8 @@ def vapor_density(temperature):
     return pressure_pa / (BOLTZMANN * kelvin)
 
 
-@lru_cache(maxsize=48)
-def expected_current(settings):
+def transport(voltage, temperature, brake):
     """Propagate probabilities of k inelastic collisions in a uniform field."""
-    voltage = settings.voltages()
     field_drop = np.maximum(voltage - 1.15, 0)
     # Eight equally weighted midpoint quantiles of the emission energy distribution.
     emission = -0.23 * np.log1p(-(np.arange(8) + 0.5) / 8)
@@ -55,7 +53,7 @@ def expected_current(settings):
     weights = np.zeros((voltage.size, emission.size, counts.size))
     weights[:, :, 0] = 1.0
     segments = 144
-    optical_depth = vapor_density(settings.temperature) * 1.4e-20 * 0.01
+    optical_depth = vapor_density(temperature) * 1.4e-20 * 0.01
     p_collision = -np.expm1(-optical_depth / segments)
     for position in range(1, segments + 1):
         energy = initial_energy + field_drop[:, None, None] * (position / segments)
@@ -63,13 +61,27 @@ def expected_current(settings):
         weights -= outgoing
         weights[:, :, 1:] += outgoing[:, :, :-1]
     final_energy = initial_energy + field_drop[:, None, None]
-    transmission = np.clip((final_energy - settings.brake) / 0.4 + 0.5, 0, 1)
+    transmission = np.clip((final_energy - brake) / 0.4 + 0.5, 0, 1)
     collected = (transmission * weights).sum(axis=2).mean(axis=1)
     signal = 165 * (-np.expm1(-field_drop / 14)) * collected
     # A phenomenological overrange current, scaled with vapour density.
-    relative_density = min(1.0, vapor_density(settings.temperature) / vapor_density(175))
+    relative_density = min(1.0, vapor_density(temperature) / vapor_density(175))
     discharge = 12 * relative_density * np.expm1(np.maximum(voltage - 38, 0) / 3)
     return signal + discharge
+
+
+@lru_cache(maxsize=48)
+def expected_current(settings):
+    return transport(settings.voltages(), settings.temperature, settings.brake)
+
+
+def read_point(settings, voltage, correction, seed):
+    if not 0 <= voltage <= 60:
+        raise ValueError("La aceleración debe estar entre 0 y 60 V.")
+    signal = transport(np.array([voltage]), settings.temperature, settings.brake)
+    current, saturated = instrument(signal, correction, np.random.default_rng(seed))
+    return dict(voltage=voltage, current=float(current[0]), saturated=bool(saturated[0]),
+                temperature=settings.temperature, brake=settings.brake, correction=correction)
 
 
 def instrument(signal, correction, rng):
