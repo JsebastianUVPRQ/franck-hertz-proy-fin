@@ -1,0 +1,48 @@
+.stApp {background:#f8f7f2}
+[data-testid="stMainBlockContainer"] {max-width:1510px;padding:1.1rem clamp(1rem,4.6vw,5rem) 3rem}
+[data-testid="stHeader"] {background:transparent;height:0}
+.fh-mast {display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.5rem 0 .8rem;border-bottom:1px solid #cbd2c9;font-size:.85rem;color:#344c46}
+.fh-brand {display:flex;gap:.65rem;align-items:center;font-weight:650}
+.fh-brand i {font-family:Georgia,serif;font-size:1.55rem;background:#123b36;color:#f4f3e8;width:2.1rem;height:2.1rem;border-radius:50%;display:grid;place-content:center;font-style:normal}
+.fh-course {font-size:.78rem;letter-spacing:.04em}
+.fh-hero {display:flex;align-items:end;justify-content:space-between;gap:2rem;padding:1.35rem 0 .45rem}
+.fh-hero h1 {font-family:'STIX Two Text',Georgia,serif;font-weight:normal;letter-spacing:-.065em;font-size:clamp(3rem,5.2vw,5rem);line-height:1.07;padding:0;margin:0}
+.fh-hero p {color:#456058;font-size:1.04rem;line-height:1.45;max-width:26rem;margin:0 0 .38rem}
+[data-testid="stTabs"] [data-baseweb="tab-list"] {gap:1.6rem;border-bottom:1px solid #cbd2c9}
+[data-testid="stTabs"] [data-baseweb="tab"] {padding:.6rem .1rem .72rem;height:auto}
+[data-testid="stTabs"] [data-baseweb="tab"] p {font-weight:600;font-size:.96rem}
+[data-testid="stTabs"] [data-baseweb="tab-panel"] {padding-top:1.15rem}
+.fh-panel-title {font-family:'STIX Two Text',Georgia,serif;font-size:1.55rem;line-height:1.2;letter-spacing:-.035em;margin:0 0 .22rem}
+.fh-panel-sub {color:#52645f;font-size:.88rem;line-height:1.45;margin:0}
+.st-key-bench-grid[data-testid="stVerticalBlock"] {display:grid;grid-template-columns:minmax(245px,.92fr) minmax(0,2.1fr);grid-template-areas:"controls tube" "controls plot";gap:1rem 2rem;align-items:start}
+.st-key-bench-grid > :has(> .st-key-instrument-controls) {grid-area:controls}
+.st-key-bench-grid > :has(.fh-tube) {grid-area:tube}
+.st-key-bench-grid > :has(> .st-key-acquisition-plot) {grid-area:plot;min-width:0}
+.st-key-instrument-controls {background:#efefe8;border:1px solid #d4d9d0;border-radius:12px;padding:1.05rem 1.1rem 1.1rem}
+.st-key-acquisition-plot,.st-key-analysis-panel {background:#fffefa;border:1px solid #d4d9d0;border-radius:12px;padding:1.05rem 1.1rem .9rem}
+.fh-tube {border-radius:12px;background:#102e2b;color:#f3f4e9;overflow:hidden}
+.fh-tube-head {padding:.95rem 1.15rem 0;display:flex;justify-content:space-between;align-items:baseline;gap:.8rem;flex-wrap:wrap}
+.fh-tube-head strong {font:normal 1.45rem Georgia,serif;letter-spacing:-.025em}
+.fh-tube-head span,.fh-tube-foot {font-family:'IBM Plex Mono',Consolas,monospace;font-size:.77rem}
+.fh-tube-head span {color:#c3d7c7}
+.fh-tube img {display:block;width:100%;height:clamp(130px,11vw,166px);object-fit:contain}
+.fh-tube-foot {border-top:1px solid #35514b;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.45rem;padding:.56rem 1.15rem;color:#deebe2}
+.fh-note {border-left:3px solid #a67034;padding:.15rem 0 .15rem .8rem;color:#475e56;font-size:.91rem;line-height:1.45}
+.fh-meta {font-variant-numeric:tabular-nums;color:#56675f;font-size:.85rem}
+.fh-values {display:flex;gap:1.75rem;flex-wrap:wrap}
+.fh-values span {font-size:.79rem;color:#53645d}
+.fh-values b {display:block;font-size:1.25rem;font-family:Consolas,monospace;font-weight:500;color:#183e37}
+[data-testid="stButton"] button,[data-testid="stDownloadButton"] button {border-radius:7px}
+[data-testid="stSlider"] [data-testid="stThumbValue"] {font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+  .st-key-bench-grid[data-testid="stVerticalBlock"]{grid-template-columns:minmax(0,1fr);grid-template-areas:"tube" "controls" "plot";gap:.8rem}
+  [data-testid="stMainBlockContainer"]{padding:1rem .8rem 2rem}
+  .fh-hero{display:block;padding:.65rem 0 .15rem}
+  .fh-hero p{margin:.32rem 0}
+  .fh-course{display:none}
+  [data-testid="stTabs"] [data-baseweb="tab-list"]{gap:.8rem}
+  [data-testid="stTabs"] [data-baseweb="tab"] p{font-size:.88rem}
+  .fh-tube img{height:auto}
+  .fh-tube-head strong{font-size:1.2rem}
+  .st-key-instrument-controls,.st-key-acquisition-plot,.st-key-analysis-panel{padding:.85rem}
+}
