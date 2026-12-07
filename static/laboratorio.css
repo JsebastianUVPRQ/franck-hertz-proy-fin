@@ -845,28 +845,6 @@ tbody button {
 .pair-record strong {
   display: block;
 }
-.guide-body details {
-  border-bottom: 1px solid var(--line);
-  padding: 16px 0;
-}
-.guide-body summary {
-  font-size: 1.2rem;
-  font-weight: 560;
-}
-.guide-body p,
-.guide-body ul,
-.guide-body ol {
-  max-width: 80ch;
-}
-.guide-body p {
-  margin: 10px 0;
-}
-.guide-body li {
-  margin: 7px 0;
-}
-.guide-body h3 {
-  margin-top: 14px;
-}
 .guide-body {
   margin-bottom: 22px;
 }

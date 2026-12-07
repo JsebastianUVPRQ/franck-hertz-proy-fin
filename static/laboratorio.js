@@ -774,6 +774,7 @@ async function loadGuide() {
       type: "text/html;charset=utf-8",
     });
     $("download-guide").href = URL.createObjectURL(file);
+    document.head.append(doc.getElementById("guide-typography"));
     $("guide-body").replaceChildren(...doc.querySelector("main").children);
   } catch {
     const a = document.createElement("a");
