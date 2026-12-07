@@ -2,7 +2,7 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Franck–Hertz · Laboratorio de física</title>
     <link rel="stylesheet" href="laboratorio.css" />
     <script type="module" src="laboratorio.js"></script>
@@ -16,16 +16,16 @@
           ><span>Laboratorio <em>de física</em></span>
         </button>
         <nav aria-label="Navegación principal">
-          <button data-go="inicio" aria-current="page">Exploración</button
-          ><button data-go="banco">Banco experimental</button
-          ><button data-go="cuaderno">Cuaderno</button>
+          <button data-go="inicio" aria-current="page"><i data-icon="orbit"></i>Exploración</button>
+          <button data-go="banco"><i data-icon="sliders"></i><span class="full-label">Banco experimental</span><span class="short-label">Banco</span></button>
+          <button data-go="cuaderno"><i data-icon="notebook"></i>Cuaderno</button>
         </nav>
-        <button class="guide-link" data-go="guia">
+        <button class="guide-link" data-go="guia" aria-label="Guía y modelo">
           <i data-icon="book"></i><span>Guía y modelo</span>
         </button>
       </div>
     </header>
-    <main id="contenido" tabindex="-1">
+    <main id="contenido" tabindex="0" aria-label="Contenido del laboratorio">
       <section id="inicio" class="page">
         <div class="hero">
           <div class="hero-copy">
@@ -174,7 +174,8 @@
           <button class="secondary" data-go="guia"><i data-icon="book"></i>Miniguía</button>
         </div>
         <div class="bench">
-          <details class="panel controls" id="controls" open>
+          <aside class="panel instrument-controls" aria-label="Operación del equipo">
+          <details class="controls" id="controls" open>
             <summary><i data-icon="sliders"></i> Mandos del equipo</summary>
             <div class="control-body">
               <div class="field">
@@ -224,14 +225,17 @@
                   </select></label
                 >
               </fieldset>
-              <button class="secondary wide" id="open-cal">
+            </div>
+          </details>
+            <div class="bench-actions">
+              <button class="secondary" id="open-cal">
                 <i data-icon="target"></i>Calibrar cero</button
-              ><button class="primary wide" id="scan">
+              ><button class="primary" id="scan">
                 <i data-icon="play"></i>Adquirir barrido
               </button>
               <p class="small" id="config-state">Ajustes listos para la primera corrida.</p>
             </div>
-          </details>
+          </aside>
           <div class="bench-right">
             <div class="panel tube-panel">
               <div class="panel-head">
@@ -420,12 +424,12 @@
         <div id="guide-body" class="guide-body"></div>
         <button class="primary" data-go="banco">Volver al banco</button>
       </section>
-    </main>
     <footer>
       <div class="wrap">
         <span>Laboratorio de física · Franck–Hertz</span><span>Física Fundamental V</span>
       </div>
     </footer>
+    </main>
     <dialog id="cal-dialog">
       <div class="panel-head">
         <h2>Calibración del cero</h2>

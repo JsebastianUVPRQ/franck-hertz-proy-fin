@@ -17,8 +17,7 @@ html,body,[data-testid="stAppViewContainer"],.stApp {background:#0b1423}
 header[data-testid="stHeader"],#MainMenu,footer,[data-testid="stToolbar"] {display:none}
 [data-testid="stMainBlockContainer"] {max-width:none;padding:0}
 [data-testid="stVerticalBlock"] {gap:0}
-iframe[title*="franck_hertz"] {width:100%;height:100dvh!important;display:block;border:0}
-[data-testid="stMain"] {overflow:hidden}
+iframe[title*="franck_hertz"] {width:100%;height:100vh!important;height:100dvh!important;display:block;border:0}
 </style>
 """, unsafe_allow_html=True)
 

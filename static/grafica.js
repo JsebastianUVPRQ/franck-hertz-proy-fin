@@ -132,8 +132,8 @@ export function createChart(canvas, onSelect) {
       if (Math.abs(run.voltage[k] - v) < Math.abs(run.voltage[nearest] - v)) nearest = k;
     onSelect(nearest);
   }
-  canvas.addEventListener("pointerdown", (e) => {
-    canvas.focus();
+  canvas.addEventListener("click", (e) => {
+    canvas.focus({ preventScroll: true });
     selectAt(e.clientX);
   });
   canvas.addEventListener("keydown", (e) => {

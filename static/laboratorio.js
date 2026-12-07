@@ -113,9 +113,9 @@ function go(id, moveFocus = true) {
   }
   if (moveFocus) {
     const el = id === target ? $("contenido") : $(id);
-    el.setAttribute("tabindex", "-1");
+    if (el !== $("contenido")) el.tabIndex = -1;
     el.focus({ preventScroll: true });
-    if (id === target) window.scrollTo(0, 0);
+    if (id === target) $("contenido").scrollTo(0, 0);
     else el.scrollIntoView({ block: "start" });
   }
 }
@@ -193,7 +193,7 @@ window.addEventListener("message", (event) => {
     }
   }
   busy();
-  post("setFrameHeight", { height: Math.max(650, window.innerHeight) });
+  post("setFrameHeight", { height: window.innerHeight });
 });
 post("componentReady", { apiVersion: 1 });
 
@@ -766,7 +766,10 @@ async function loadGuide() {
     $("guide-body").replaceChildren(a);
   }
 }
-if (matchMedia("(max-width:740px)").matches) $("controls").open = false;
+const compactBench = matchMedia("(max-width: 1023px)");
+const fitControls = () => { $("controls").open = !compactBench.matches; };
+fitControls();
+compactBench.addEventListener("change", fitControls);
 fillRunSelectors();
 renderBank();
 go(state.page, false);
