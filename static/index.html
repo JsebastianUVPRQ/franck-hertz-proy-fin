@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Franck–Hertz · Laboratorio de física</title>
+<link rel="stylesheet" href="laboratorio.css">
+<script type="module" src="laboratorio.js"></script>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="top"><div class="top-inner">
+<button class="brand" data-go="inicio" aria-label="Laboratorio de física, inicio"><span class="brand-icon" data-icon="atom"></span><span>Laboratorio <em>de física</em></span></button>
+<nav aria-label="Navegación principal">
+<button data-go="inicio" aria-current="page">Exploración</button><button data-go="banco">Banco experimental</button><button data-go="cuaderno">Cuaderno</button>
+</nav><button class="guide-link" data-go="guia"><i data-icon="book"></i><span>Guía y modelo</span></button>
+</div></header>
+<main id="contenido" tabindex="-1">
+<section id="inicio" class="page">
+<div class="hero">
+<div class="hero-copy">
+<div class="eyebrow"><span class="rule"></span>Física atómica <span class="slash">/</span> 1914</div>
+<h1>El experimento de<br><em>Franck–Hertz</em></h1>
+<p>¿Cuánta energía puede absorber un átomo? Acelera electrones en vapor de mercurio y busca la respuesta en una caída de corriente.</p>
+<div class="actions"><button class="primary" data-go="banco"><i data-icon="sliders"></i>Abrir el banco</button><button class="secondary" data-go="historia"><i data-icon="history"></i>Contexto histórico</button></div>
+</div>
+<figure class="specimen"><div class="figure-head"><span><i class="fine-cross"></i> Vista del instrumento</span><span class="mono">Hg</span></div>
+<img src="tubo-franck-hertz.webp" alt="Recreación de un tubo de vidrio con filamento incandescente, rejilla y colector metálico" width="1536" height="1024">
+<figcaption><span><b>Tubo de Franck–Hertz</b><small>Vapor de mercurio · recreación visual</small></span><span class="scale" aria-hidden="true"></span></figcaption></figure>
+</div>
+<div class="wrap itinerary">
+<div class="section-line"><div><div class="eyebrow"><span class="rule"></span>Protocolo de laboratorio</div><h2>Recorrido experimental</h2></div><span class="meta">Física Fundamental V</span></div>
+<div class="chapter-grid">
+<button class="chapter chapter-a" data-go="hipotesis"><span class="chapter-top"><i data-icon="orbit"></i><span>01 / Hipótesis</span></span><strong>Antes del choque</strong><span>Conoce la pregunta de 1914 y deja por escrito qué esperas medir.</span><b>Formular predicción</b></button>
+<button class="chapter chapter-b" data-go="banco"><span class="chapter-top"><i data-icon="pulse"></i><span>02 / Medición</span></span><strong>Dentro del tubo</strong><span>Calibra el instrumento y registra la corriente punto por punto.</span><b>Operar el montaje</b></button>
+<button class="chapter chapter-c" data-go="cuaderno"><span class="chapter-top"><i data-icon="notebook"></i><span>03 / Análisis</span></span><strong>Del dato al átomo</strong><span>Compara corridas, mide los intervalos y defiende tu conclusión.</span><b>Abrir el cuaderno</b></button>
+</div></div>
+<div class="wrap story" id="historia"><div class="story-aside"><div class="eyebrow"><span class="rule"></span>Contexto histórico</div><h2>Una pregunta que cabía en un tubo.</h2></div>
+<div class="timeline"><article><span>1913</span><div><h3>¿Cómo interrogar a un átomo?</h3><p>El modelo de Bohr asociaba las líneas espectrales con estados discretos de energía. Los choques de electrones ofrecían otra vía para estudiar el interior del átomo mediante una lectura eléctrica.</p></div></article><article><span>1914</span><div><h3>La caída inesperada</h3><p>En Berlín, James Franck y Gustav Hertz aceleraron electrones en vapor de mercurio. La corriente del colector caía repetidamente al aumentar el voltaje. En un primer momento atribuyeron la pérdida de energía a la ionización.</p></div></article><article><span>1925</span><div><h3>De la colisión al nivel de energía</h3><p>La interpretación posterior identificó una excitación del átomo. Franck y Hertz recibieron el Nobel de Física por las leyes que gobiernan el impacto de un electrón sobre un átomo. La separación entre caídas es la pista que vas a medir.</p></div></article>
+<a href="https://www.nobelprize.org/uploads/2018/06/franck-lecture.pdf" target="_blank" rel="noreferrer">Leer la conferencia Nobel de James Franck</a></div></div>
+<div class="wrap predict" id="hipotesis"><div><div class="eyebrow"><span class="rule"></span>Pregunta inicial</div><h2>Si sube el voltaje, ¿siempre sube la corriente?</h2><p>Imagina que cada choque pudiera transferir una fracción continua de energía. Describe la forma que esperas ver al barrer el voltaje.</p></div><div class="pred-form"><label for="prediction">Tu predicción</label><textarea id="prediction" rows="3" placeholder="Espero que la corriente…"></textarea><button class="primary" data-go="banco">Continuar al banco</button></div></div>
+</section>
+
+<section class="page wrap internal" id="banco" hidden>
+<div class="eyebrow"><span class="rule"></span>02 / Medición</div><div class="section-line"><div><h1>Banco experimental</h1><p>Prepara el tubo, verifica el cero y adquiere una curva de corriente.</p></div><button class="secondary" data-go="guia"><i data-icon="book"></i>Miniguía</button></div>
+<div class="bench">
+<details class="panel controls" id="controls" open><summary><i data-icon="sliders"></i> Mandos del equipo</summary>
+<div class="control-body"><div class="field"><label for="temperature">Temperatura del horno <output id="temperature-out"></output></label><input type="range" id="temperature" min="25" max="210" value="175" step="1"><div class="ends"><span>25 °C</span><span>210 °C</span></div></div>
+<div class="field"><label for="brake">Voltaje de frenado <output id="brake-out"></output></label><input type="range" id="brake" min="0" max="4" value="1.6" step="0.1"><div class="ends"><span>0 V</span><span>4 V</span></div></div>
+<fieldset><legend>Barrido de aceleración</legend><div class="two"><label>Inicio (V)<input id="start" type="number" min="0" max="59" value="0" step="0.1"></label><label>Fin (V)<input id="end" type="number" min="1" max="60" value="30" step="0.1"></label></div>
+<label>Paso (V)<select id="step"><option value="0.1">0,1</option><option value="0.2" selected>0,2</option><option value="0.5">0,5</option><option>1</option></select></label></fieldset>
+<button class="secondary wide" id="open-cal"><i data-icon="target"></i>Calibrar cero</button><button class="primary wide" id="scan"><i data-icon="play"></i>Adquirir barrido</button>
+<p class="small" id="config-state">Ajustes listos para la primera corrida.</p></div></details>
+<div class="bench-right"><div class="panel tube-panel"><div class="panel-head"><h2><i data-icon="atom"></i> Tubo de mercurio</h2><span id="tube-mode" class="meta"></span></div><canvas id="tube" role="img" aria-label="Esquema del tubo de mercurio"></canvas><div class="meter"><span>Picoamperímetro <small id="meter-caption">Esperando adquisición</small></span><strong><span id="current">—</span> <small>pA</small></strong></div></div>
+<div class="panel chart-panel"><div class="panel-head"><h2><i data-icon="pulse"></i> Corriente del colector</h2><span id="run-label" class="meta">Sin corrida</span></div>
+<div class="selects"><label>Corrida activa<select id="active-run" disabled><option>Sin datos</option></select></label><label>Comparar con<select id="compare-run" disabled><option>Ninguna</option></select></label></div>
+<div class="chart-wrap"><canvas id="chart" tabindex="0" role="slider" aria-label="Cursor sobre el voltaje de aceleración"></canvas><div class="chart-empty" id="chart-empty">Adquiere un barrido para trazar las muestras.</div></div>
+<div id="plot-legend" class="small"></div>
+<div class="inspect" id="inspection" hidden><label for="sample">Inspeccionar muestra <output id="sample-value"></output></label><input id="sample" type="range" value="0" min="0" max="0"><div class="actions"><button id="mark-a" class="secondary">Marcar A</button><button id="mark-b" class="secondary">Marcar B</button><button id="keep-pair" class="secondary">Anotar intervalo</button></div><p id="marks-line" class="readout"></p></div>
+<details id="sample-table"><summary>Tabla de muestras</summary><div class="table-scroll"><table><thead><tr><th>Muestra</th><th>Voltaje (V)</th><th>Corriente (pA)</th><th>Estado</th></tr></thead><tbody id="samples"></tbody></table></div></details>
+<div class="panel-foot"><button id="csv" class="secondary" disabled><i data-icon="download"></i>Exportar CSV</button><button class="text-btn" data-go="cuaderno">Abrir cuaderno</button></div>
+</div></div></div>
+<div class="callout"><i data-icon="layers"></i><div><h3>¿Cuándo desaparece la evidencia?</h3><p>Conserva tu corrida de referencia. Repite a 35 °C para reducir las colisiones. Luego recupera 175 °C y extiende el barrido hasta 55 V para observar la descarga y la saturación.</p></div></div>
+</section>
+
+<section class="page wrap internal" id="cuaderno" hidden><div class="eyebrow"><span class="rule"></span>03 / Análisis</div><div class="section-line"><div><h1>Cuaderno de campo</h1><p>Confronta tu predicción con los intervalos que has medido.</p></div><button class="secondary" data-go="banco"><i data-icon="sliders"></i>Volver al banco</button></div>
+<div class="note-grid"><article class="panel note"><h2>Predicción inicial</h2><p id="saved-pred"></p><button class="text-btn" data-go="hipotesis">Editar predicción</button></article><article class="panel note"><h2>Registro de calibración</h2><div id="cal-log"></div></article></div>
+<article class="panel note"><h2>Intervalos medidos</h2><p>Lee dos valles vecinos de una misma corrida. Repite la medida en otro par y considera el paso del barrido al estimar la incertidumbre.</p><div id="pairs"></div></article>
+<article class="panel note"><h2>Interpretación</h2><p>Para una separación ΔV, la energía transferida se estima con ΔE ≈ e · ΔV. ¿Tu evidencia permite distinguir una periodicidad?</p><div class="two"><label for="estimate">Energía estimada (eV)<input type="number" id="estimate" min="0" step="any" placeholder="Tu estimación"></label><label for="uncertainty">Incertidumbre estimada (eV)<input type="number" id="uncertainty" min="0" step="any" placeholder="Tu incertidumbre"></label></div>
+<label for="conclusion">Conclusión y tramos ilegibles</label><textarea id="conclusion" rows="4" placeholder="Indica qué corridas y marcas respaldan tu conclusión."></textarea><div class="panel-foot"><span class="small">Se guarda en esta pestaña.</span><button id="export-notes" class="secondary"><i data-icon="download"></i>Descargar cuaderno</button></div></article></section>
+
+<section class="page wrap internal" id="guia" hidden><div class="eyebrow"><span class="rule"></span>Documento de soporte</div><div class="section-line"><div><h1>Guía y modelo</h1><p>Del choque microscópico a la lectura del picoamperímetro.</p></div><a href="soporte.html" class="secondary" download="Franck-Hertz-soporte.html"><i data-icon="download"></i>Descargar soporte</a></div><div id="guide-body" class="guide-body"></div><button class="primary" data-go="banco">Volver al banco</button></section>
+</main>
+<footer><div class="wrap"><span>Laboratorio de física · Franck–Hertz</span><span>Física Fundamental V</span></div></footer>
+<dialog id="cal-dialog"><div class="panel-head"><h2>Calibración del cero</h2><button id="close-cal" aria-label="Cerrar calibración" class="close">×</button></div>
+<p>El colector está desconectado. Mide doce lecturas con entrada nula y compensa el promedio. Verifica el ajuste con otra serie.</p><div id="cal-values" class="cal-values">Esperando la primera serie.</div><label for="correction">Corrección que se resta (pA)</label><input type="number" id="correction" min="-10" max="10" step="0.1" value="0"><p class="small" id="cal-feedback"></p><div class="actions"><button id="zero" class="primary">Tomar serie de cero</button><button id="finish-cal" class="secondary">Medir corriente</button></div></dialog>
+<div role="status" aria-live="polite" id="status" class="toast" hidden></div>
+</body></html>
