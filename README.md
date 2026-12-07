@@ -23,6 +23,8 @@ Abre la dirección local que indica Streamlit. Python calcula el transporte elec
 
 El [documento de soporte](static/soporte.html) reúne el contexto histórico, las ecuaciones implementadas, la miniguía y los límites de validez. También se puede consultar y descargar desde **Guía y modelo**. El [diseño de la experiencia](DISENO_WEB.md) recoge los criterios de los tres documentos del curso.
 
+Las expresiones se escriben en LaTeX y se componen con KaTeX 0.19.1, incluido en la aplicación. La guía descargada conserva las ecuaciones en MathML y se puede leer sin conexión.
+
 ## Verificar el modelo
 
 ```shell

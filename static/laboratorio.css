@@ -871,12 +871,28 @@ tbody button {
   margin-bottom: 22px;
 }
 .equation {
-  padding: 15px;
+  max-width: 80ch;
+  margin: 16px 0;
+  padding: 8px clamp(8px, 2vw, 18px);
   background: #101e30;
   border-left: 2px solid var(--blue);
-  font: 1rem/1.7 var(--mono);
-  color: var(--blue) !important;
-  overflow-wrap: anywhere;
+  border-radius: 0 8px 8px 0;
+  color: var(--blue);
+}
+math {
+  font-family: "Cambria Math", "STIX Two Math", math;
+}
+.display-math {
+  display: block;
+  max-width: 100%;
+  padding-block: 0.45rem;
+  overflow-x: auto;
+  font-size: clamp(1rem, 0.96rem + 0.32vw, 1.23rem);
+}
+.display-math math {
+  display: block math;
+  width: max-content;
+  margin-inline: auto;
 }
 dialog {
   background: #122032;

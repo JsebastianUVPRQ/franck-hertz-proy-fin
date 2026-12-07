@@ -4,6 +4,7 @@ import { createChart } from "./grafica.js";
 const $ = (id) => document.getElementById(id);
 const fmt = (value, digits = 1) =>
   Number(value).toLocaleString("es", { maximumFractionDigits: digits });
+const texNumber = (value, digits = 1) => fmt(value, digits).replace(",", "{,}");
 const defaults = { temperature: 175, brake: 1.6, start: 0, end: 30, step: 0.2 };
 const key = "franck-hertz.lab.v1:" + location.pathname;
 const iconPaths = {
@@ -635,14 +636,11 @@ function renderNotes() {
       s = document.createElement("summary"),
       p = document.createElement("p");
     s.textContent = "Serie " + (i + 1) + " · promedio " + fmt(averages(c.values), 2) + " pA";
-    p.textContent =
-      "Corrección " +
-      fmt(c.correction) +
-      " pA · s = " +
-      fmt(spread(c.values), 2) +
-      " pA. Lecturas: " +
-      c.values.map((v) => fmt(v)).join(", ") +
-      " pA.";
+    p.append(
+      "Corrección " + fmt(c.correction) + " pA · ",
+      LabMath.inline(String.raw`s = ${texNumber(spread(c.values), 2)}\,\mathrm{pA}`),
+      ". Lecturas: " + c.values.map((v) => fmt(v)).join(", ") + " pA.",
+    );
     d.append(s, p);
     log.append(d);
   }
@@ -656,20 +654,18 @@ function renderNotes() {
     const block = document.createElement("div");
     block.className = "pair-record";
     const title = document.createElement("strong");
-    title.textContent =
-      "Corrida " +
-      r.id +
-      " · A = " +
-      fmt(r.voltage[p.a]) +
-      " V · B = " +
-      fmt(r.voltage[p.b]) +
-      " V";
+    title.append(
+      "Corrida " + r.id + " · ",
+      LabMath.inline(String.raw`V_A = ${texNumber(r.voltage[p.a])}\,\mathrm V`),
+      " · ",
+      LabMath.inline(String.raw`V_B = ${texNumber(r.voltage[p.b])}\,\mathrm V`),
+    );
     const conditions = document.createElement("small");
     conditions.textContent =
       describe(r) + (r.saturated[p.a] || r.saturated[p.b] ? " · Marca en sobreescala" : "");
     block.append(title, conditions);
     for (const [field, label] of [
-      ["interval", "Tu diferencia |B − A| (V)"],
+      ["interval", "Tu diferencia "],
       ["note", "Validez del tramo y observaciones"],
     ]) {
       const lab = document.createElement("label"),
@@ -678,6 +674,7 @@ function renderNotes() {
       input.className = "pair-note";
       input.type = field === "interval" ? "number" : "text";
       if (field === "interval") {
+        lab.append(LabMath.inline(String.raw`\Delta V=\lvert V_B-V_A\rvert`), " (V)");
         input.step = "any";
         input.min = "0";
       }
@@ -769,6 +766,14 @@ async function loadGuide() {
     const response = await fetch("soporte.html");
     if (!response.ok) throw Error();
     const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+    LabMath.typeset(doc);
+    // Save the typeset document before moving its sections into the app.
+    // The resulting HTML opens offline, including directly from a file URL.
+    doc.querySelectorAll("script").forEach((script) => script.remove());
+    const file = new Blob(["<!doctype html>\n", doc.documentElement.outerHTML], {
+      type: "text/html;charset=utf-8",
+    });
+    $("download-guide").href = URL.createObjectURL(file);
     $("guide-body").replaceChildren(...doc.querySelector("main").children);
   } catch {
     const a = document.createElement("a");

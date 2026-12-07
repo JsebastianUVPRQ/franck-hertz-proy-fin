@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Franck–Hertz · Laboratorio de física</title>
     <link rel="stylesheet" href="laboratorio.css" />
+    <script defer src="vendor/katex/katex.min.js"></script>
+    <script defer src="formulas.js"></script>
     <script type="module" src="laboratorio.js"></script>
   </head>
   <body>
@@ -384,7 +386,8 @@
         <article class="panel note">
           <h2>Interpretación</h2>
           <p>
-            Para una separación ΔV, la energía transferida se estima con ΔE ≈ e · ΔV. ¿Tu evidencia
+            Para una separación <span class="tex">\Delta V</span>, la energía transferida se estima
+            con <span class="tex">\Delta E \approx e\,\Delta V</span>. ¿Tu evidencia
             permite distinguir una periodicidad?
           </p>
           <div class="two">
@@ -426,7 +429,7 @@
             <h1>Guía y modelo</h1>
             <p>Del choque microscópico a la lectura del picoamperímetro.</p>
           </div>
-          <a href="soporte.html" class="secondary" download="Franck-Hertz-soporte.html"
+          <a id="download-guide" class="secondary" download="Franck-Hertz-soporte.html"
             ><i data-icon="download"></i>Descargar soporte</a
           >
         </div>

@@ -1,6 +1,8 @@
 """Browser regression checks against a running Streamlit instance (see README)."""
 import os
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 
 APP_URL = os.getenv("FH_BROWSER_TEST_URL")
@@ -41,6 +43,37 @@ class TestResponsiveLaboratory(unittest.TestCase):
         main.focus()
         page.keyboard.press("End")
         expect(frame.locator("footer")).to_be_in_viewport(ratio=0.95)
+
+    def test_math_in_guide_notebook_and_offline_download(self):
+        from playwright.sync_api import expect
+
+        page, frame = self.open_view(320, 700)
+        frame.get_by_role("button", name="Cuaderno", exact=True).click()
+        expect(frame.locator("#cuaderno math").first).to_be_visible()
+        frame.get_by_role("button", name="Guía y modelo", exact=True).click()
+        heading = "2. Modelo físico y matemático"
+        frame.get_by_text(heading, exact=True).click()
+        guide = frame.locator("#guide-body")
+        expect(guide.locator("msqrt").first).to_be_visible()
+        self.assertEqual(guide.locator(".tex").count(), guide.locator("math").count())
+        self.assertTrue(guide.locator(".display-math").evaluate_all(
+            "rows => rows.every(row => row.scrollWidth <= row.clientWidth + 1)"
+        ))
+        with TemporaryDirectory() as directory:
+            with page.expect_download() as event:
+                frame.get_by_role("link", name="Descargar soporte").click()
+            filename = Path(directory) / "soporte.html"
+            event.value.save_as(filename)
+            offline = page.context.new_page()
+            page.context.set_offline(True)
+            offline.goto(filename.as_uri())
+            offline.get_by_text(heading, exact=True).click()
+            expect(offline.locator("msqrt").first).to_be_visible()
+            self.assertEqual(guide.locator("math").count(), offline.locator("math").count())
+            self.assertTrue(offline.locator(".display-math").evaluate_all(
+                "rows => rows.every(row => row.scrollWidth <= row.clientWidth + 1)"
+            ))
+            self.assertEqual(offline.locator("script").count(), 0)
 
     def test_touch_scroll_and_compact_actions(self):
         from playwright.sync_api import expect

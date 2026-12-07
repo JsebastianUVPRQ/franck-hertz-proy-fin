@@ -4,6 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Franck–Hertz · Documento de soporte</title>
+    <script defer src="vendor/katex/katex.min.js"></script>
+    <script defer src="formulas.js"></script>
     <style>
       html {
         font:
@@ -34,14 +36,33 @@
       }
       .equation {
         background: #eaf2f5;
-        padding: 0.65rem 1rem;
-        overflow-wrap: anywhere;
+        padding: 0.75rem;
+        border-inline-start: 3px solid #357987;
+        break-inside: avoid;
+      }
+      math {
+        font-family: "Cambria Math", "STIX Two Math", math;
+      }
+      .display-math {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        padding-block: 0.4rem;
+      }
+      .display-math math {
+        display: block math;
+        width: max-content;
+        margin-inline: auto;
       }
       h3 {
         margin-bottom: 0.35rem;
       }
       p {
         margin: 0.5rem 0 1rem;
+      }
+      @media (max-width: 380px) {
+        body { padding-inline: 0.75rem; }
+        .equation { padding-inline: 0.5rem; }
       }
       @media print {
         details {
@@ -111,8 +132,10 @@
         <h3>Vapor y transporte</h3>
         <p>
           El horno admite de 25 a 210 °C. Se supone vapor saturado e ideal en equilibrio con la
-          temperatura del control. T se expresa en kelvin. La correlación de Antoine da la presión
-          en bar y se multiplica por 10⁵ para calcular la densidad numérica n en m⁻³.
+          temperatura del control. La correlación de Antoine usa la temperatura <span class="tex">T</span>
+          en kelvin y da la presión de vapor <span class="tex">P</span> en bar. Para calcular
+          la densidad numérica <span class="tex">n</span> en <span class="tex">\mathrm{m}^{-3}</span>,
+          se convierte la presión a pascales con <span class="tex">1\,\mathrm{bar}=10^5\,\mathrm{Pa}</span>.
           <a
             href="https://webbook.nist.gov/cgi/cbook.cgi?ID=C7439976&amp;Mask=4#Thermo-Phase"
             target="_blank"
@@ -120,53 +143,72 @@
             >Coeficientes de Hg, NIST Chemistry WebBook</a
           >.
         </p>
-        <p class="equation">
-          log₁₀(P/bar) = 4,85767 − 3007,129/(T − 10,001)<br />n = P(Pa)/(k<sub>B</sub>T)
-        </p>
+        <div class="equation">
+          <div class="tex display-math">\log_{10}\frac{P}{\mathrm{bar}}=4{,}85767-\frac{3007{,}129}{T/\mathrm{K}-10{,}001}</div>
+          <div class="tex display-math">n=\frac{P}{k_{\mathrm B}T}</div>
+        </div>
         <p>
           El cálculo en Python divide la región aceleradora de 1 cm en 144 tramos. La caída efectiva
-          es U = máx(Vₐ − 1,15 V, 0). Ocho cuantiles medios equiprobables de una distribución
-          exponencial de media 0,23 eV representan las energías iniciales E₀. Para cada punto del
-          barrido se propaga la probabilidad de haber excitado k átomos. La posición x va del cátodo
-          a la rejilla.
+          es <span class="tex">U=\max(V_{\mathrm a}-1{,}15\,\mathrm V,\,0\,\mathrm V)</span>.
+          Ocho cuantiles medios equiprobables de una distribución exponencial de media
+          <span class="tex">0{,}23\,\mathrm{eV}</span> representan las energías iniciales
+          <span class="tex">E_0</span>. Para cada punto del barrido se propaga la probabilidad de
+          haber excitado <span class="tex">k</span> átomos. La posición <span class="tex">x</span>
+          va del cátodo a la rejilla a lo largo de una distancia <span class="tex">L</span>.
         </p>
-        <p class="equation">
-          E(x,k) = E₀ + e U x/L − k E<sub>exc</sub><br />p = 1 − exp(−nσ Δx), para E ≥ E<sub
-            >exc</sub
-          >
-        </p>
+        <div class="equation">
+          <div class="tex display-math">E(x,k)=E_0+eU\,\frac{x}{L}-kE_{\mathrm{exc}}</div>
+          <div class="tex display-math">p=\begin{cases}1-\exp(-n\sigma\,\Delta x), &amp; E\ge E_{\mathrm{exc}} \\ 0, &amp; E&lt;E_{\mathrm{exc}}\end{cases}</div>
+        </div>
         <p>
-          Se usa un canal efectivo con E<sub>exc</sub> = 4,89 eV y σ = 1,4 × 10⁻²⁰ m² por encima del
-          umbral. Por debajo, la probabilidad de excitación es cero. En cada tramo una fracción p
-          pasa del estado k al estado k + 1. La sección eficaz es un parámetro efectivo elegido para
+          Se usa un canal efectivo con <span class="tex">E_{\mathrm{exc}}=4{,}89\,\mathrm{eV}</span>
+          y <span class="tex">\sigma=1{,}4\times10^{-20}\,\mathrm{m}^2</span> por encima del umbral.
+          En cada tramo de longitud <span class="tex">\Delta x</span>, una fracción
+          <span class="tex">p</span> pasa del estado <span class="tex">k</span> al estado
+          <span class="tex">k+1</span>. La sección eficaz es un parámetro efectivo elegido para
           resolver las oscilaciones en la escala de este instrumento.
         </p>
         <p>
           En la rejilla, cada población se pondera con una transmisión que crece linealmente de cero
-          a uno entre Vᵣ − 0,2 y Vᵣ + 0,2 en energía expresada en eV. F es la fracción total
-          transmitida. La corriente de emisión y recolección se representa mediante una envolvente
-          que crece con U.
+          a uno entre las energías <span class="tex">e(V_{\mathrm r}-0{,}2\,\mathrm V)</span> y
+          <span class="tex">e(V_{\mathrm r}+0{,}2\,\mathrm V)</span>, donde
+          <span class="tex">V_{\mathrm r}</span> es el voltaje de frenado.
+          La fracción total transmitida <span class="tex">F</span> multiplica una envolvente de
+          corriente que crece con <span class="tex">U</span>.
         </p>
-        <p class="equation">I<sub>col</sub> = 165 pA · [1 − exp(−U/14 V)] · F</p>
+        <div class="equation">
+          <div class="tex display-math">I_{\mathrm{col}}=165\,\mathrm{pA}\left[1-\exp\!\left(-\frac{U}{14\,\mathrm V}\right)\right]F</div>
+        </div>
         <h3>Lectura instrumental y sobreescala</h3>
         <p>
-          Antes de cuantizar se suman el desplazamiento de cero de +2,7 pA y una muestra
-          independiente de ruido térmico, y se resta la corrección manual. El ruido gaussiano de
-          media cero corresponde a una resistencia equivalente de 100 MΩ, electrónica a 300 K y
-          ancho de banda de 5 kHz. Su desviación es aproximadamente 0,91 pA. El instrumento redondea
-          a 0,1 pA y limita la lectura a ±200 pA. La llegada al fondo de escala se marca en la
-          muestra.
+          Antes de cuantizar se suman el desplazamiento de cero
+          <span class="tex">I_0=+2{,}7\,\mathrm{pA}</span> y una muestra independiente de ruido
+          térmico <span class="tex">\eta</span>, y se resta la corrección manual
+          <span class="tex">c</span>. El ruido gaussiano de media cero corresponde a una resistencia
+          <span class="tex">R=100\,\mathrm{M\Omega}</span>, una temperatura de la electrónica
+          <span class="tex">T_{\mathrm{el}}=300\,\mathrm K</span> y un ancho de banda
+          <span class="tex">B=5\,\mathrm{kHz}</span>. Su desviación es
+          <span class="tex">\sigma_I\approx0{,}91\,\mathrm{pA}</span>.
         </p>
-        <p class="equation">
-          σ<sub>I</sub> = √(4k<sub>B</sub>T<sub>el</sub>B/R)<br />I<sub>lectura</sub> =
-          limitar[redondear(I<sub>col</sub> + I<sub>d</sub> + 2,7 pA − corrección + ruido)]
-        </p>
+        <div class="equation">
+          <div class="tex display-math">\sigma_I=\sqrt{\frac{4k_{\mathrm B}T_{\mathrm{el}}B}{R}}</div>
+          <div class="tex display-math">I_{\mathrm{a}}=I_{\mathrm{col}}+I_{\mathrm d}+I_0-c+\eta</div>
+          <div class="tex display-math">I_{\mathrm{lectura}}=\operatorname{limitar}\!\left(Q(I_{\mathrm a})\right)</div>
+        </div>
+        <p>El instrumento redondea la corriente analógica <span class="tex">I_{\mathrm a}</span>
+          con un cuantizador <span class="tex">Q</span> de paso <span class="tex">0{,}1\,\mathrm{pA}</span>.
+          Limita la lectura a <span class="tex">\pm200\,\mathrm{pA}</span> y marca las muestras que llegan al fondo de escala.</p>
         <p>
-          Por encima de 38 V se añade una contribución fenomenológica de descarga. Se usa f = mín[1,
-          n(T)/n(175 °C)]. La regla reproduce el aumento de corriente que excede el rango del
+          Por encima de 38 V se añade una contribución fenomenológica de descarga. La densidad
+          de referencia <span class="tex">n_{\mathrm{ref}}</span> corresponde al horno a 175 °C.
+          El factor de densidad es <span class="tex">f=\min\!\left(1,\,n(T)/n_{\mathrm{ref}}\right)</span>.
+          La regla reproduce el aumento de corriente que excede el rango del
           medidor. Los voltajes de inicio y la escala exponencial pertenecen al simulador.
         </p>
-        <p class="equation">I<sub>d</sub> = 12 pA · f · {exp[máx(Vₐ − 38 V, 0)/(3 V)] − 1}</p>
+        <div class="equation">
+          <div class="tex display-math">u=\max(V_{\mathrm a}-38\,\mathrm V,\,0\,\mathrm V)</div>
+          <div class="tex display-math">I_{\mathrm d}=12\,\mathrm{pA}\,f\left[\exp\!\left(\frac{u}{3\,\mathrm V}\right)-1\right]</div>
+        </div>
         <p>
           Las corridas independientes comparten el transporte determinista. La semilla NumPy PCG64
           identifica la realización del ruido y se conserva en el CSV. La trayectoria animada del
@@ -206,7 +248,8 @@
           <li>
             <b>Mide.</b> Inspecciona con el puntero, las flechas del teclado, el deslizador o una
             fila de la tabla. Coloca A en un mínimo y B en el siguiente. Pulsa «Anotar intervalo» y
-            calcula la diferencia en el cuaderno. Repite con otra pareja y registra ΔE ≈ e · ΔV.
+            calcula <span class="tex">\Delta V=\lvert V_B-V_A\rvert</span> en el cuaderno.
+            Repite con otra pareja y registra <span class="tex">\Delta E\approx e\,\Delta V</span>.
             Escribe una incertidumbre que puedas defender a partir del paso, el ancho del valle y la
             dispersión entre repeticiones.
           </li>
