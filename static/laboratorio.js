@@ -2,6 +2,8 @@ import { createTube } from "./tubo.js";
 import { createChart } from "./grafica.js";
 import { createNavigation } from "./navegacion.js";
 
+import { investigation, compatiblePoints, pointLabel } from "./cronica.js";
+
 const $ = (id) => document.getElementById(id);
 const fmt = (value, digits = 1) =>
   Number(value).toLocaleString("es", { maximumFractionDigits: digits });
@@ -36,6 +38,10 @@ const fresh = {
   series: [],
   pairs: [],
   points: [],
+  drops: {},
+  valleyNotes: {},
+  historyRead: false,
+  part: "meter",
   probeVoltage: 12,
   settings: { ...defaults },
   correction: 0,
@@ -50,6 +56,7 @@ const fresh = {
   page: "inicio",
   editPair: null,
   preparation: null,
+  referenceId: null,
 };
 let state = fresh;
 try {
@@ -68,7 +75,14 @@ let pending = null,
   saveWarning = false;
 let inspecting = !!state.active;
 let manualReading = null;
-const tube = createTube($("tube"));
+const tube = createTube($("tube"), {
+  showTrajectory: false,
+  onPart(part) {
+    selectPart(part);
+    $("part-" + part).focus({preventScroll: true});
+  }
+});
+const guideTube = createTube($("guide-tube"));
 const chart = createChart($("chart"), selectSample);
 const active = () => state.runs.find((r) => r.id === state.active);
 const other = () => state.runs.find((r) => r.id === state.compare && r.id !== state.active);
@@ -120,19 +134,24 @@ function manualStep(control, explicit) {
     return ["measure", ["chart", "mark-a", "mark-b", "sample"].includes(control) ? control : "sample"];
   if (control?.startsWith("row-")) return ["measure", control];
   const topics = {
-    zero: ["open-cal", "correction", "zero"],
-    point: ["probe", "probe-voltage"],
+    zero: ["open-cal", "correction", "zero", "part-meter", "meter-cal"],
+    point: ["probe", "probe-voltage", "part-accelerator"],
     path: ["phase", "path-summary"],
-    scan: ["scan", "brake", "start", "end", "temperature", "step", "finish-cal"],
+    scan: ["scan", "brake", "start", "end", "temperature", "step", "finish-cal", "part-oven", "part-brake",
+      "drop-start", "drop-end", "drop-readout", "show-curve", "inspect-path"],
     compare: ["compare-run", "active-run"],
-    measure: ["sample", "chart", "mark-a", "mark-b", "keep-pair", "show-curve", "view-pair", "next-pair"],
+    measure: ["sample", "chart", "mark-a", "mark-b", "keep-pair", "view-pair", "next-pair", "measure-valleys", "cursor-prompt"],
   };
   for (const [topic, ids] of Object.entries(topics)) {
     if (ids.includes(control))
       return [topic, control === "finish-cal" ? "scan" : control];
   }
-  if (active()) return ["measure", "sample"];
-  return state.series.length >= 2 ? ["scan", "scan"] : ["zero", "open-cal"];
+  const scene = investigation(state, active(), referenceRun(), defaults);
+  if (scene.number === 2) return ["zero", "open-cal"];
+  if (scene.number === 3 && scene.action === "point") return ["point", "part-accelerator"];
+  if (scene.number === 6) return ["compare", "contrast-title"];
+  if (scene.number === 5 || active() && !state.preparation) return ["measure", "sample"];
+  return ["scan", "scan"];
 }
 function post(type, fields = {}) {
   window.parent.postMessage(
@@ -142,6 +161,7 @@ function post(type, fields = {}) {
 }
 function busy() {
   $("scan").disabled = !!pending || !ready || progress !== null;
+  $("points-next").disabled = $("scan").disabled;
   $("zero").disabled = !!pending || !ready;
   $("probe").disabled = !!pending || !ready || progress !== null;
   $("scan").lastChild.textContent =
@@ -149,7 +169,7 @@ function busy() {
       ? " Calculando…"
       : progress !== null
         ? " Adquiriendo…"
-        : "Adquirir barrido";
+        : $("scan").dataset.label || "Adquirir barrido";
 }
 function send(action, fields = {}) {
   if (!ready || pending) return;
@@ -182,9 +202,10 @@ window.addEventListener("message", (event) => {
       run.id = nextLabel(state.runs.length);
       run.date = new Date().toISOString();
       state.runs.push(run);
+      if (request.preparation === "reference") state.referenceId = run.id;
       if (state.compare === run.id) state.compare = null;
       state.active = run.id;
-      if (request.compareWith) state.compare = request.compareWith;
+      if (request.preparation) state.compare = request.compareWith || null;
       state.preparation = null;
       state.editPair = null;
       state.indices[run.id] = 0;
@@ -198,7 +219,8 @@ window.addEventListener("message", (event) => {
       state.points.push(manualReading);
       inspecting = false;
       save();
-      updatePlot();
+      renderBank();
+      if (state.page === "cuaderno") renderNotes();
       notify("Lectura puntual guardada en el cuaderno.");
     } else if (reply.series) {
       state.series.push({ ...reply.series, date: new Date().toISOString() });
@@ -299,8 +321,19 @@ function updatePlot() {
     c = other(),
     i = position(),
     k = marks();
-  chart.show(r, c, i, k, progress ?? undefined);
-  $("chart-empty").hidden = !!r;
+  const pointSettings = r && inspecting ? r.settings : state.settings;
+  const pointCorrection = r && inspecting ? r.correction : state.correction;
+  const points = compatiblePoints(state.points, pointSettings, pointCorrection);
+  chart.show(r, c, i, k, progress ?? undefined, points, state.drops[r?.id]);
+  $("see-points").hidden = !points.length || !!r;
+  $("point-result").textContent = manualReading && !inspecting ? "Punto registrado · " + pointLabel(manualReading) : "";
+  $("points-next").hidden = !!r || $("scan").dataset.label !== "Recorrer el voltaje";
+  $("chart-empty").hidden = !!r || points.length > 0;
+  $("ambiguous").hidden = !r;
+  $("drop-readout").textContent = dropDescription(r);
+  $("drop-next").hidden = state.drops[r?.id]?.end == null;
+  $("drop-end").disabled = state.drops[r?.id]?.start == null || progress !== null;
+  $("drop-start").disabled = progress !== null;
   $("run-label").textContent = r ? "Corrida " + r.id : "Sin corrida";
   $("plot-legend").textContent = r
     ? "Azul continuo · " +
@@ -308,6 +341,9 @@ function updatePlot() {
       (c ? "  /  Ámbar discontinuo · " + describe(c) : "") +
       (r.saturated.some(Boolean) || c?.saturated.some(Boolean) ? "  /  ▲ Sobreescala" : "")
     : "";
+  if (points.length) $("plot-legend").textContent += "  ◆ Puntos manuales a " +
+    fmt(pointSettings.temperature) + " °C, frenado " + fmt(pointSettings.brake) + " V · " +
+    points.slice(-2).map(pointLabel).join(" / ");
   $("inspection").hidden = !r;
   $("sample").max = r ? r.voltage.length - 1 : 0;
   $("sample").value = i;
@@ -356,18 +392,20 @@ function updatePlot() {
     : r && inspecting
       ? "Muestra · corrida " + r.id
       : "Vista de ajustes";
-  tube.update({
+  const tubeValues = {
     temperature: point?.temperature ?? cfg.temperature,
     brake: point?.brake ?? cfg.brake,
     voltage: point?.voltage ?? (r && inspecting ? r.voltage[i] : state.probeVoltage),
     saturated: point?.saturated ?? !!(r && inspecting && r.saturated[i]),
-  });
+  };
+  tube.update(tubeValues);
+  guideTube.update(tubeValues);
   if ($("path-details").open) drawEnergy();
 }
 
 function drawEnergy() {
   const fraction = Number($("phase").value) / 100;
-  const t = tube.inspect(fraction);
+  const t = guideTube.inspect(fraction);
   if (!t) return;
   const plot = $("energy-profile"),
     ctx = plot.getContext("2d");
@@ -427,7 +465,7 @@ function drawEnergy() {
 $("phase").oninput = drawEnergy;
 $("path-details").addEventListener("toggle", () => {
   if ($("path-details").open) drawEnergy();
-  else tube.pause(false);
+  else guideTube.pause(false);
 });
 new ResizeObserver(() => {
   if ($("path-details").open) drawEnergy();
@@ -441,38 +479,40 @@ function settingsChanged() {
   );
 }
 function referenceRun() {
-  return state.runs.find((r) => Object.keys(defaults).every((k) => r.settings[k] === defaults[k]));
+  return state.runs.find((r) => r.id === state.referenceId) || state.runs.find((r) => Object.keys(defaults).every((k) => r.settings[k] === defaults[k]));
 }
 function renderProcedure() {
   const run = active();
-  const changed = settingsChanged();
-  const s = state.settings;
   const ref = referenceRun();
-  let action = "open-cal";
-  let title = "Comprueba el cero del picoamperímetro";
-  let hint = state.series.length ? "Aplica la corrección y toma una segunda serie para comprobar el ajuste."
-    : "Con el colector desconectado, mide qué corriente indica el instrumento.";
-  if (run && !changed && !state.preparation) {
-    action = "show-curve";
-    title = "Examina la corriente de la corrida " + run.id;
-    hint = "Busca dos valles vecinos y examina la separación entre ellos.";
-  } else if (state.series.length >= 2 || changed || state.preparation) {
-    action = "scan";
-    title = "Mide la corriente al recorrer el voltaje";
-    hint = "El barrido mide de " + fmt(s.start) + " a " + fmt(s.end) + " V en pasos de " +
-      fmt(s.step) + " V, a " + fmt(s.temperature) + " °C y con " + fmt(s.brake) + " V de frenado.";
-    if (ref && state.preparation && state.preparation !== "reference")
-      hint += " Se usa el mismo ajuste de cero que en la referencia " + ref.id + " para comparar ambas curvas.";
-  }
-  $("procedure-title").textContent = title;
-  $("procedure-hint").textContent = hint;
-  for (const id of ["open-cal", "scan", "show-curve"]) {
+  const scene = investigation(state, run, ref, defaults);
+  $("scene-number").textContent = "Escena " + scene.number + " de 6";
+  $("procedure-title").textContent = scene.title;
+  $("procedure-hint").textContent = scene.hint;
+  const custom = !["open-cal", "scan", "show-curve"].includes(scene.action);
+  const action = custom ? "story-action" : scene.action;
+  $("story-action").hidden = !custom;
+  $("story-action").textContent = scene.label;
+  $("story-action").dataset.action = scene.action;
+  $("scan").dataset.label = scene.number === 3 && scene.action === "scan" ? "Recorrer el voltaje" : "Adquirir barrido";
+  for (const id of ["open-cal", "scan", "show-curve", "story-action"]) {
     $(id).classList.toggle("primary", id === action);
     $(id).classList.toggle("secondary", id !== action);
   }
   const buttons = $(action).parentElement;
   if (buttons.firstElementChild !== $(action)) buttons.prepend($(action));
   $("show-curve").hidden = !run;
+  document.querySelectorAll("[data-part]").forEach((b) => {
+    b.classList.toggle("suggested", b.dataset.part === scene.part);
+    b.setAttribute("aria-pressed", String(b.dataset.part === state.part));
+    b.setAttribute("aria-expanded", String($("controls").open && b.dataset.part === state.part));
+  });
+  document.querySelectorAll("[data-panel]").forEach((el) => { el.hidden = el.dataset.panel !== state.part; });
+  $("part-explanation").textContent = {
+    oven: "El horno fija la temperatura del vapor de mercurio. Cambia la densidad de átomos con los que puede chocar un electrón.",
+    accelerator: "La fuente acelera electrones desde el cátodo hasta la rejilla. Elige un voltaje para medir un punto o ajusta los extremos del barrido.",
+    brake: "Entre la rejilla y el colector el campo frena a los electrones. Tras perder energía cerca de la rejilla, algunos ya no superan esa barrera y la corriente disminuye.",
+    meter: "El colector recoge los electrones que superan el frenado. El picoamperímetro mide la carga que llega por unidad de tiempo."
+  }[state.part];
   $("curve-story").hidden = !run;
   $("back-to-sample").hidden = !run;
   $("curve-prediction").textContent = state.prediction || "Todavía puedes escribir tu predicción en Exploración.";
@@ -492,6 +532,11 @@ function renderBank() {
       ? "Los ajustes coinciden con la corrida seleccionada."
       : "Ajustes listos para la primera corrida.";
   $("csv").disabled = !active();
+  if ($("valley-note").dataset.run !== state.active) {
+    $("valley-note").dataset.run = state.active || "";
+    $("valley-note").value = state.valleyNotes[state.active] || "";
+    $("ambiguous").open = false;
+  }
   renderProcedure();
   updatePlot();
   renderTable();
@@ -528,36 +573,83 @@ $("scan").onclick = () => {
   for (const name of Object.keys(defaults)) {
     const field = $(name);
     if (!field.checkValidity() || field.value === "") {
-      $("controls").open = true;
+      selectPart(field.closest("[data-panel]").dataset.panel);
       field.focus();
       field.reportValidity();
       return;
     }
   }
   if (state.settings.start >= state.settings.end) {
-    $("controls").open = true;
+    selectPart("accelerator");
     notify("El voltaje final debe superar al inicial.");
     $("end").focus();
     return;
   }
-  const compareWith = state.preparation && state.preparation !== "reference" ? referenceRun()?.id : null;
-  send("scan", { settings: { ...state.settings }, compareWith });
+  const compareWith = state.preparation === "reference" ? state.active : referenceRun()?.id;
+  send("scan", { settings: { ...state.settings }, preparation: state.preparation, compareWith });
+};
+$("see-points").onclick = () => nav.reveal("plot-legend");
+$("points-next").onclick = () => {
+  nav.reveal("scan");
+  $("scan").click();
 };
 $("show-curve").onclick = () => {
   $("status").hidden = true;
+  if (active()) selectSample(position());
   nav.reveal("chart");
 };
-$("inspect-path").onclick = () => {
-  selectSample(position());
-  $("path-details").open = true;
-  nav.reveal("phase");
+function selectPart(part, scroll = true) {
+  state.part = part;
+  $("controls").open = true;
+  save();
+  renderProcedure();
+  if (scroll) {
+    const button = $("part-" + part);
+    button.scrollIntoView({block: "center", behavior: "instant"});
+    if (compactBench.matches) {
+      const main = $("contenido");
+      const input = document.querySelector('[data-panel="' + part + '"] :is(input, button)');
+      const excess = input.getBoundingClientRect().bottom - main.getBoundingClientRect().bottom + 20;
+      const room = button.getBoundingClientRect().top - main.getBoundingClientRect().top - 12;
+      if (excess > 0) main.scrollBy({top: Math.min(excess, Math.max(0, room)), behavior: "instant"});
+    }
+  }
+}
+document.querySelectorAll("[data-part]").forEach((button) => {
+  button.onclick = () => selectPart(button.dataset.part);
+  button.onkeydown = (e) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      selectPart(button.dataset.part);
+      $("controls").querySelector('[data-panel]:not([hidden]) :is(input,button)').focus();
+    }
+  };
+});
+$("story-action").onclick = () => {
+  const action = $("story-action").dataset.action;
+  if (action === "point") {
+    selectPart("accelerator");
+    $("probe-voltage").focus({preventScroll: true});
+  } else if (action === "measure") nav.reveal("sample");
+  else if (action === "intervals") nav.go("cuaderno", "pairs");
+  else if (action === "conclude") nav.go("cuaderno", "interpretation");
+  else prepare(action);
 };
-$("back-to-sample").onclick = () => nav.reveal("sample");
+$("inspect-path").onclick = () => {
+  selectPart("brake");
+  $("part-brake").focus({preventScroll: true});
+  $("return-to-drop").hidden = false;
+};
+$("measure-valleys").onclick = () => nav.reveal("cursor-prompt");
+$("return-to-drop").onclick = () => nav.reveal("sample");
+$("back-to-sample").onclick = () => nav.go("banco", "sample");
 $("go-contrasts").onclick = () => nav.reveal("contrast-title");
 $("notebook-contrasts").onclick = () => nav.go("banco", "contrast-title", { from: "interpretation" });
 $("contrast-actions").onclick = (event) => {
   const mode = event.target.closest("[data-prepare]")?.dataset.prepare;
-  if (!mode) return;
+  if (mode) prepare(mode);
+};
+function prepare(mode) {
   const ref = referenceRun();
   if (mode !== "reference" && !ref) return;
   state.settings = { ...defaults };
@@ -571,7 +663,7 @@ $("contrast-actions").onclick = (event) => {
   save();
   renderBank();
   nav.reveal("scan");
-};
+}
 function selectSample(i) {
   if (!active() || progress !== null) return;
   state.indices[state.active] = Number(i);
@@ -587,6 +679,43 @@ for (const letter of ["A", "B"])
     save();
     updatePlot();
   };
+function dropDescription(r) {
+  const d = state.drops[r?.id];
+  if (d?.start == null) return "";
+  const sampleText = (i) => pointLabel({voltage: r.voltage[i], current: r.current[i]});
+  if (d.end == null) return "Inicio en " + sampleText(d.start) + ". Elige ahora el final.";
+  return "Corrida " + r.id + " · " + sampleText(d.start) + " / " + sampleText(d.end) +
+    ". La corriente cayó " + fmt(r.current[d.start] - r.current[d.end]) + " pA.";
+}
+$("drop-start").onclick = () => {
+  if (!active() || progress !== null) return;
+  state.drops[state.active] = {start: position()};
+  save();
+  renderBank();
+  nav.reveal("sample");
+};
+$("drop-end").onclick = () => {
+  const r = active(), d = state.drops[r?.id], end = position();
+  if (d?.start == null || progress !== null) return;
+  if (end <= d.start || r.current[end] >= r.current[d.start]) {
+    notify("Elige un voltaje mayor cuya corriente sea menor que la de tu muestra inicial.");
+    return;
+  }
+  d.end = end;
+  save();
+  renderBank();
+  nav.reveal("drop-readout");
+};
+$("save-valley").onclick = () => {
+  if (!active()) return;
+  const note = $("valley-note");
+  if (!note.value.trim()) { note.value = ""; note.reportValidity(); return; }
+  state.valleyNotes[state.active] = note.value.trim();
+  save();
+  renderBank();
+  notify("Observación guardada en la corrida " + state.active + ".");
+  nav.reveal("procedure-title");
+};
 function matchingPair() {
   const { A, B } = marks();
   return state.pairs.findIndex((p) => p.run === state.active &&
@@ -602,7 +731,7 @@ $("keep-pair").onclick = () => {
   else state.pairs.push({ ...coordinates, note: "" });
   state.editPair = null;
   save();
-  updatePlot();
+  renderBank();
   notify(editing ? "Marcas actualizadas. Recalcula el intervalo en el cuaderno." : "Intervalo anotado en el cuaderno.");
   nav.reveal("view-pair");
 };
@@ -612,7 +741,7 @@ $("view-pair").onclick = () => {
 };
 $("next-pair").onclick = () => {
   state.editPair = null;
-  state.cursors[state.active] = {};
+  state.cursors[state.active] = { A: Math.max(marks().A, marks().B) };
   save();
   updatePlot();
   nav.reveal("sample");
@@ -714,9 +843,11 @@ function renderCal() {
       " pA · dispersión " + fmt(spread(series.values), 2) + " pA");
     $("cal-comparison").append(row);
   }
-  $("cal-feedback").textContent = c ? "Suma el promedio residual a la corrección usada en la última serie. Repite y compara ambos promedios con su dispersión." : "Toma la primera serie antes de ajustar la corrección.";
+  $("cal-feedback").textContent = state.series.length >= 2 ? "Compara los dos promedios y sus dispersiones. Al conectar el colector también verás fluctuaciones. ¿Qué cambio considerarías suficientemente grande para investigarlo?" : c ? "Suma el promedio residual a la corrección usada en la última serie. Repite y compara ambos promedios con su dispersión." : "Toma la primera serie antes de ajustar la corrección.";
 }
+$("meter-cal").onclick = () => $("open-cal").click();
 $("open-cal").onclick = () => {
+  selectPart("meter", false);
   renderCal();
   $("cal-dialog").showModal();
 };
@@ -732,7 +863,11 @@ $("zero").onclick = () => {
   if (commitCorrection()) send("zero");
 };
 $("finish-cal").onclick = () => {
-  if (commitCorrection()) $("cal-dialog").close();
+  if (commitCorrection()) {
+    $("cal-dialog").close();
+    selectPart("accelerator");
+    $("part-accelerator").focus({preventScroll: true});
+  }
 };
 $("close-cal").onclick = () => $("cal-dialog").close();
 $("cal-dialog").addEventListener("close", renderBank);
@@ -741,6 +876,10 @@ for (const id of ["prediction", "estimate", "uncertainty", "conclusion"]) {
   $(id).value = state[id];
   $(id).addEventListener("input", () => {
     state[id] = $(id).value;
+    if (id === "conclusion") {
+      if (!state.conclusion.trim()) state.historyRead = false;
+      renderClosingEvidence();
+    }
     save();
   });
 }
@@ -843,7 +982,11 @@ function renderNotes() {
 }
 function renderClosingEvidence() {
   $("closing-prediction").textContent = state.prediction || "Predicción pendiente.";
-  $("historical-outcome").hidden = !state.runs.length;
+  const guideEpilogue = $("guide-epilogue");
+  if (guideEpilogue) guideEpilogue.hidden = !state.historyRead || !state.conclusion.trim();
+  $("compare-history").disabled = !state.conclusion.trim();
+  $("historical-outcome").hidden = !state.historyRead || !state.conclusion.trim();
+  $("compare-history").setAttribute("aria-expanded", String(!$("historical-outcome").hidden));
   $("notebook-contrasts").hidden = !state.runs.length;
   const intervals = state.pairs.map((p, i) => {
     const r = state.runs.find((run) => run.id === p.run);
@@ -864,6 +1007,7 @@ function renderClosingEvidence() {
     return (purpose ? purpose + " · " : "") + describe(r) + (clipped ? " · " + clipped + " muestras en sobreescala" : "");
   });
   for (const [id, lines, empty] of [
+    ["closing-observations", observations(), "Señala un tramo descendente en tu curva o anota por qué resulta ilegible."],
     ["closing-intervals", intervals, "Anota dos pares de mínimos vecinos para contrastar su separación."],
     ["closing-runs", runs, "Adquiere una referencia y contrástala con el horno frío y el voltaje alto."],
   ]) {
@@ -874,6 +1018,19 @@ function renderClosingEvidence() {
     }));
   }
 }
+function observations() {
+  return state.runs.flatMap((r) => [
+    state.drops[r.id]?.end != null ? dropDescription(r) : "",
+    state.valleyNotes[r.id] ? "Corrida " + r.id + " · valle ilegible · " + state.valleyNotes[r.id] : ""
+  ].filter(Boolean));
+}
+$("compare-history").onclick = () => {
+  if (!state.conclusion.trim()) return;
+  state.historyRead = true;
+  save();
+  renderClosingEvidence();
+  nav.reveal("historical-outcome");
+};
 $("export-notes").onclick = () => {
   const invalid = $("cuaderno").querySelector('input[type="number"]:invalid');
   if (invalid) {
@@ -924,7 +1081,7 @@ $("export-notes").onclick = () => {
         r.seed,
     ),
   );
-  lines.push("", "Intervalos");
+  lines.push("", "Observaciones en la curva", ...observations(), "", "Intervalos");
   state.pairs.forEach((p) => {
     const r = state.runs.find((el) => el.id === p.run);
     lines.push(
@@ -965,6 +1122,8 @@ async function loadGuide() {
     $("download-guide").href = URL.createObjectURL(file);
     document.head.append(doc.getElementById("guide-typography"));
     $("guide-body").replaceChildren(...doc.querySelector("main").children);
+    $("guide-body").querySelector("details").open = false;
+    $("guide-epilogue").hidden = !state.historyRead || !state.conclusion.trim();
     nav.guideReady();
   } catch {
     const a = document.createElement("a");
@@ -977,6 +1136,7 @@ const compactBench = matchMedia("(max-width: 1023px)");
 const fitControls = () => {
   $("controls").open = !compactBench.matches;
 };
+$("controls").addEventListener("toggle", renderProcedure);
 fitControls();
 compactBench.addEventListener("change", fitControls);
 fillRunSelectors();

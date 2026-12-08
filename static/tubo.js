@@ -369,7 +369,7 @@ function impact(ctx, x, y, r) {
   );
 }
 
-function foreground(ctx, g, s, tr) {
+function foreground(ctx, g, s, tr, showTrajectory) {
   const { w, h, mid, ry, cathode, grid, collector, compact } = g;
   const textSize = compact ? 10.5 : 12;
   const labelY = Math.max(13, mid - ry - 29);
@@ -394,23 +394,25 @@ function foreground(ctx, g, s, tr) {
     );
     label(ctx, name, xx, labelY, textSize, palette.label);
   }
-  ctx.save();
-  ctx.setLineDash([2, 5]);
-  line(
-    ctx,
-    tr.path.map((p) => [p.x, p.y]),
-    "#7ee5fe55",
-    1,
-  );
-  ctx.restore();
-  // Keep every collision in the trajectory, but thin the drawn marks at high voltage.
-  let previous = -100;
-  tr.impacts.forEach((x) => {
-    if (x - previous > 8) {
-      impact(ctx, x, mid, 2.6);
-      previous = x;
-    }
-  });
+  if (showTrajectory) {
+    ctx.save();
+    ctx.setLineDash([2, 5]);
+    line(
+      ctx,
+      tr.path.map((p) => [p.x, p.y]),
+      "#7ee5fe55",
+      1,
+    );
+    ctx.restore();
+    // Keep every collision in the trajectory, but thin the drawn marks at high voltage.
+    let previous = -100;
+    tr.impacts.forEach((x) => {
+      if (x - previous > 8) {
+        impact(ctx, x, mid, 2.6);
+        previous = x;
+      }
+    });
+  }
   const fieldY = mid + ry + 12,
     fieldLabelY = fieldY + 13;
   const accelHalf = (grid - cathode) * (0.12 + 0.25 * Math.min(1, s.voltage / 40));
@@ -419,6 +421,7 @@ function foreground(ctx, g, s, tr) {
   if (s.voltage > 0) arrow(ctx, ac - accelHalf, ac + accelHalf, fieldY, "#66bed7");
   const brakeHalf = (collector - grid) * (0.1 + 0.28 * Math.min(1, s.brake / 5));
   if (s.brake > 0) arrow(ctx, br + brakeHalf, br - brakeHalf, fieldY, "#b6a3de");
+  if (!showTrajectory) return;
   label(ctx, "Aceleración", ac, fieldLabelY, textSize, palette.muted);
   label(ctx, "Frenado", br, fieldLabelY, textSize, palette.muted);
   const legendY = h - Math.max(13, Math.min(20, h * 0.078));
@@ -448,7 +451,7 @@ function foreground(ctx, g, s, tr) {
 }
 
 /** Render a representative electron crossing a mercury tube on the supplied canvas. */
-export function createTube(canvas) {
+export function createTube(canvas, { showTrajectory = true, onPart } = {}) {
   const ctx = canvas.getContext("2d");
   const base = document.createElement("canvas"),
     baseCtx = base.getContext("2d");
@@ -472,6 +475,7 @@ export function createTube(canvas) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(base, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!showTrajectory) return;
     const elapsed = phase * tr.elapsed;
     const next = tr.path.findIndex((p) => p.elapsed >= elapsed);
     const p = tr.path[Math.max(0, next - 1)],
@@ -500,7 +504,7 @@ export function createTube(canvas) {
     lastPaint = 0;
     if (disposed || !intersecting || document.hidden || !g) return;
     paint();
-    if (!motion.matches && !paused) frame = requestAnimationFrame(tick);
+    if (showTrajectory && !motion.matches && !paused) frame = requestAnimationFrame(tick);
   }
 
   function rebuild() {
@@ -529,7 +533,7 @@ export function createTube(canvas) {
     const ratio = densityAt(settings.temperature) / densityAt(170);
     tr = trajectory(g, settings, ratio);
     vessel(baseCtx, g, ratio);
-    foreground(baseCtx, g, settings, tr);
+    foreground(baseCtx, g, settings, tr, showTrajectory);
     canvas.setAttribute(
       "aria-label",
       "Corte del tubo de mercurio a " +
@@ -538,13 +542,26 @@ export function createTube(canvas) {
         format(settings.voltage) +
         " V de aceleración y " +
         format(settings.brake) +
-        " V de frenado. Trayectoria ilustrativa con " +
+        " V de frenado." + (showTrajectory ? " Trayectoria ilustrativa con " +
         tr.impacts.length +
         " excitaciones. El electrón " +
-        (tr.reaches ? "alcanza el colector." : "regresa hacia la rejilla.") +
+        (tr.reaches ? "alcanza el colector." : "regresa hacia la rejilla.") : "") +
         (settings.saturated ? " El picoamperímetro está saturado." : ""),
     );
     schedule();
+  }
+  if (onPart) {
+    canvas.addEventListener("click", (event) => {
+      if (!g) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = event.clientX - rect.left, y = event.clientY - rect.top;
+      if (x < g.x0 || x > g.x1 || Math.abs(y - g.mid) > g.ry + 12) return;
+      let part = "oven";
+      if (x >= g.collector - 8) part = "meter";
+      else if (x >= g.grid - 8) part = "brake";
+      else if (x > g.cathode + 8) part = "accelerator";
+      onPart(part);
+    });
   }
   const resize = new ResizeObserver(rebuild);
   resize.observe(canvas);

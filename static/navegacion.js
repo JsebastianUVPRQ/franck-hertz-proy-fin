@@ -38,7 +38,7 @@ export function createNavigation(initialPage, showPage, manualStep) {
   }
   function display() {
     showPage(route.page);
-    byId("after-prediction").textContent = route.editPrediction ? "Volver al cuaderno" : "Continuar al simulador";
+    byId("after-prediction").textContent = route.editPrediction ? "Volver al cuaderno" : "Poner a prueba mi predicción";
     const returnLabel = { banco: "Volver al simulador", cuaderno: "Volver al cuaderno", inicio: "Volver a exploración" };
     document.querySelectorAll("[data-return]").forEach((button) => {
       button.textContent = returnLabel[route.returnPage] || "Volver al simulador";
@@ -72,6 +72,11 @@ export function createNavigation(initialPage, showPage, manualStep) {
     if (!el) return;
     if (el.hasAttribute("data-return") ||
         (el.id === "after-prediction" && route.editPrediction)) return back();
+    if (el.id === "after-prediction" && !byId("prediction").value.trim()) {
+      byId("prediction").focus();
+      byId("prediction").reportValidity();
+      return;
+    }
     const id = el.dataset.go;
     if (id === "historia" || id === "hipotesis")
       return go("inicio", id === "hipotesis" ? "prediction" : id,

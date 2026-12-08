@@ -15,11 +15,12 @@ Abre la dirección local que indica Streamlit. Python calcula el transporte elec
 
 ## Primera medición
 
-1. Escribe tu predicción y abre el simulador.
-2. Toma una serie con entrada nula, ajusta la corrección en pA y comprueba el cero con otra serie.
-3. Adquiere un barrido de 0 a 30 V a 175 °C, con frenado de 1,6 V y paso de 0,2 V.
-4. Coloca A y B en dos mínimos vecinos. Anota otro intervalo, estima su incertidumbre y contrasta las corridas a 35 °C y hasta 55 V.
-5. Descarga las muestras en CSV y tu cuaderno de campo antes de cerrar la pestaña.
+1. Escribe tu predicción en Exploración. En el tubo, desconecta el colector, toma doce lecturas de cero, corrige el promedio y verifica el ajuste con otra serie.
+2. Conecta el colector y toca la fuente aceleradora. Mide a dos voltajes para situar los dos primeros puntos.
+3. Recorre de 0 a 30 V a 175 °C, con frenado de 1,6 V y paso de 0,2 V. Delimita una caída en tu curva y consulta la rejilla.
+4. Elige tres mínimos vecinos para medir dos intervalos. Calcula la separación y estima su incertidumbre. Puedes anotar por qué un valle resulta ilegible.
+5. Repite la referencia, enfría a 35 °C y luego explora hasta 55 V a 175 °C. En el cuaderno, explica qué respalda tu conclusión y dónde deja de sostenerse.
+6. Contrasta tu interpretación con la historia y descarga las muestras en CSV y el cuaderno de campo.
 
 El [documento de soporte](static/soporte.html) reúne el contexto histórico, las ecuaciones implementadas, la miniguía y los límites de validez. También se puede consultar y descargar desde **Guía y modelo**. El [diseño de la experiencia](DISENO_WEB.md) recoge los criterios de los tres documentos del curso.
 

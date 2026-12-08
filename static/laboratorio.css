@@ -590,14 +590,9 @@ i[data-icon] {
 .guide-body li:focus { outline: 2px solid var(--mint); outline-offset: 3px; }
 .bench {
   display: grid;
-  grid-template-columns: minmax(230px, 0.38fr) 1fr;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
   gap: 19px;
   align-items: start;
-}
-.bench-right {
-  display: grid;
-  gap: 18px;
-  min-width: 0;
 }
 .panel {
   min-width: 0;
@@ -1400,3 +1395,54 @@ input::placeholder {
   right: 4px;
   bottom: 4px;
 }
+
+/* Los mandos comparten el dibujo y el mismo panel de operación. */
+.apparatus { position: relative; background: #0c1828; }
+.tube-parts { position: absolute; inset: 0; pointer-events: none; }
+.tube-part {
+  position: absolute;
+  pointer-events: auto;
+  left: var(--part-x);
+  transform: translateX(-50%);
+  bottom: 2%;
+  min-height: 44px;
+  padding: .25rem clamp(.4rem, 1.2vw, .8rem);
+  background: #152839;
+  border: 1px solid #4a6175;
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: .85rem;
+}
+#part-oven { --part-x: 14%; }
+#part-accelerator { --part-x: 45.6%; }
+#part-brake { --part-x: 78%; }
+.tube-part::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  height: clamp(6px, 1.8vw, 20px);
+  border-left: 1px solid #607688;
+}
+.tube-part[aria-pressed="true"], .meter[aria-pressed="true"] {
+  background: #193a36;
+  box-shadow: inset 0 -2px var(--mint);
+}
+.tube-part.suggested, .meter.suggested { border-color: var(--mint); }
+.meter { width: 100%; text-align: start; color: var(--ink); min-height: 48px; }
+#scene-number { color: var(--mint); font-size: .75rem; }
+#part-explanation { grid-column: 1 / -1; margin-bottom: .8rem; }
+#guide-tube { width: 100%; height: clamp(195px, 25vw, 290px); }
+.drop-study { border-inline-start: 2px solid #efa18a; padding-inline-start: .8rem; margin: .7rem 0 1.2rem; }
+.drop-study p, #ambiguous label, #historical-outcome { margin-block: .65rem; }
+#ambiguous button, #compare-history { margin-block: .65rem; }
+#ambiguous textarea { display: block; }
+@media (max-width: 1023px) {
+  .tube-panel .control-body { display: block; }
+}
+
+#points-next { margin: 0 1rem 1rem; }
+#point-result:not(:empty) { margin-top: .7rem; color: var(--mint); }
+
+.tube-instruction { flex-basis: 100%; }
+#tube { cursor: pointer; }

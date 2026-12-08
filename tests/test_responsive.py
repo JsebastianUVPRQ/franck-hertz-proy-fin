@@ -192,6 +192,123 @@ class TestResponsiveLaboratory(unittest.TestCase):
         expect(field("#conclusion")).to_have_value("Los intervalos son compatibles con mi incertidumbre.")
         expect(field(".pair-record")).to_have_count(2)
 
+    def test_chronicle_from_prediction_to_historical_comparison(self):
+        from playwright.sync_api import expect
+
+        for width, touch in [(390, True), (1280, False)]:
+            with self.subTest(width=width):
+                page, frame = self.open_view(width, 844, touch=touch)
+                field = frame.locator
+                button = lambda name: frame.get_by_role("button", name=name, exact=True)
+                activate = lambda locator: locator.tap() if touch else locator.press("Enter")
+                activate(button("Formular mi predicción"))
+                field("#prediction").fill("Espero que la corriente siga aumentando.")
+                activate(field("#after-prediction"))
+                activate(field("#part-meter"))
+                activate(field("#meter-cal"))
+                activate(field("#zero"))
+                expect(field("#cal-comparison p")).to_have_count(1)
+                field("#correction").fill("2.7")
+                activate(field("#zero"))
+                expect(field("#cal-comparison p")).to_have_count(2)
+                activate(field("#finish-cal"))
+                expect(field("#procedure-title")).to_contain_text("construye")
+                activate(field("#part-accelerator"))
+                for v in ("4", "14"):
+                    field("#probe-voltage").fill(v)
+                    activate(field("#probe"))
+                    expect(field("#point-result")).to_contain_text(v + " V")
+                expect(field("#procedure-hint")).to_contain_text("4 V →")
+                expect(field("#procedure-hint")).to_contain_text("14 V →")
+                activate(field("#see-points"))
+                expect(field("#points-next")).to_be_visible()
+                activate(field("#points-next"))
+                expect(field("#run-label")).to_have_text("Corrida A")
+                activate(field("#show-curve"))
+                field("#sample").fill("25")
+                activate(field("#drop-start"))
+                activate(field("#drop-end"))
+                expect(field("#status")).to_contain_text("voltaje mayor")
+                field("#sample").fill("34")
+                activate(field("#drop-end"))
+                expect(field("#drop-readout")).to_contain_text("La corriente cayó")
+                expect(field("#drop-next")).to_be_visible()
+                activate(field("#measure-valleys"))
+                expect(field("#cursor-prompt")).to_be_focused()
+                activate(field("#inspect-path"))
+                expect(field("#part-brake")).to_have_attribute("aria-pressed", "true")
+                activate(field("#return-to-drop"))
+                expect(field("#sample")).to_have_value("34")
+                activate(button("Ayuda con los cursores"))
+                activate(field("#path-summary"))
+                field("#phase").fill("68")
+                expect(field("#phase-out")).to_have_text("68 %")
+                activate(field("[data-return]").first)
+                expect(field("#sample")).to_have_value("34")
+                activate(field("#mark-a"))
+                for b in ("59", "83"):
+                    field("#sample").fill(b)
+                    activate(field("#mark-b"))
+                    activate(field("#keep-pair"))
+                    if b == "59":
+                        activate(field("#next-pair"))
+                        expect(field("#marks-line")).to_contain_text("Cursor A · 11,8 V")
+                activate(field("#story-action"))
+                for i, difference in enumerate(("5", "4.8")):
+                    field("#interval-" + str(i)).fill(difference)
+                field("#estimate").fill("4.9")
+                field("#uncertainty").fill("0.2")
+                expect(field("#compare-history")).to_be_disabled()
+                activate(field("#notebook-contrasts"))
+                for mode, run in (("repeat", "B"), ("cold", "C"), ("high", "D")):
+                    expect(field("#story-action")).to_have_attribute("data-action", mode)
+                    activate(field("#story-action"))
+                    activate(field("#scan"))
+                    expect(field("#run-label")).to_have_text("Corrida " + run)
+                    expect(field("#compare-run")).to_have_value("A")
+                activate(field("#story-action"))
+                expect(field("#historical-outcome")).to_be_hidden()
+                field("#conclusion").fill("La caída de A contradice mi predicción. El tramo alto de D queda recortado.")
+                activate(field("#compare-history"))
+                expect(field("#historical-outcome")).to_contain_text("ultravioleta")
+                with page.expect_download() as event:
+                    activate(field("#export-notes"))
+                report = Path(event.value.path()).read_text(encoding="utf-8")
+                for evidence in ("Punto manual: 4 V", "La corriente cayó", "ΔV anotado 4.8", "tramo alto de D"):
+                    self.assertIn(evidence, report)
+                page.close()
+
+    def test_cold_first_keeps_evidence_when_preparing_reference(self):
+        from playwright.sync_api import expect
+
+        page, frame = self.open_view(320, 700, touch=True)
+        field = frame.locator
+        frame.get_by_role("button", name="Abrir el simulador", exact=True).tap()
+        tube = field("#tube")
+        size = tube.bounding_box()
+        tube.tap(position={"x": size["width"] * 0.16, "y": size["height"] * 0.46})
+        expect(field("#part-oven")).to_have_attribute("aria-pressed", "true")
+        expect(field("#part-oven")).to_be_in_viewport()
+        expect(field("#temperature")).to_be_in_viewport()
+        field("#temperature").fill("35")
+        field("#scan").tap()
+        expect(field("#run-label")).to_have_text("Corrida A")
+        expect(field("#story-action")).to_have_attribute("data-action", "reference")
+        field("#ambiguous summary").tap()
+        field("#valley-note").fill("Entre 10 y 20 V no identifico dos mínimos.")
+        field("#save-valley").tap()
+        field("#story-action").tap()
+        field("#scan").tap()
+        expect(field("#run-label")).to_have_text("Corrida B")
+        expect(field("#compare-run")).to_have_value("A")
+        expect(field("#plot-legend")).to_contain_text("35 °C")
+        frame.get_by_role("button", name="Cuaderno", exact=True).tap()
+        expect(field("#closing-observations")).to_contain_text("Corrida A · valle ilegible")
+        expect(field("#closing-runs li")).to_have_count(2)
+        expect(field("#historical-outcome")).to_be_hidden()
+        page.reload()
+        expect(field("#closing-observations")).to_contain_text("Entre 10 y 20 V")
+
     def test_reference_and_contrasts_share_conditions_with_exports(self):
         from playwright.sync_api import expect
 

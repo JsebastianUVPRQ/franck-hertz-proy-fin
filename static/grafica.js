@@ -5,6 +5,8 @@ export function createChart(canvas, onSelect) {
     comparison,
     index = 0,
     marks = {},
+    points = [],
+    descent,
     visible = 0,
     frame;
   const left = 52,
@@ -22,12 +24,12 @@ export function createChart(canvas, onSelect) {
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    xmin = Math.min(run?.voltage[0] ?? 0, comparison?.voltage[0] ?? Infinity);
-    xmax = Math.max(run?.voltage.at(-1) ?? 30, comparison?.voltage.at(-1) ?? -Infinity);
-    const maxI = Math.max(10, ...(run?.current ?? [100]), ...(comparison?.current ?? []));
+    xmin = Math.min(run?.voltage[0] ?? 0, comparison?.voltage[0] ?? Infinity, ...points.map((p) => p.voltage));
+    xmax = Math.max(run?.voltage.at(-1) ?? 30, comparison?.voltage.at(-1) ?? -Infinity, ...points.map((p) => p.voltage));
+    const maxI = Math.max(10, ...points.map((p) => p.current), ...(run?.current ?? (points.length ? [] : [100])), ...(comparison?.current ?? []));
     const ymin = Math.min(
       0,
-      Math.floor(Math.min(...(run?.current ?? [0]), ...(comparison?.current ?? [])) / 5) * 5,
+      Math.floor(Math.min(...points.map((p) => p.current), ...(run?.current ?? [0]), ...(comparison?.current ?? [])) / 5) * 5,
     );
     const tick = maxI > 100 ? 50 : maxI > 40 ? 20 : maxI > 20 ? 10 : 5;
     const ymax = Math.ceil(maxI / tick) * tick;
@@ -95,7 +97,29 @@ export function createChart(canvas, onSelect) {
     }
     trace(comparison, "#e7bf88", true, comparison?.voltage.length);
     trace(run, "#83d5ff", false, visible);
+    ctx.fillStyle = "#f2d294";
+    for (const point of points) {
+      const xx = x(point.voltage), yy = y(point.current);
+      ctx.beginPath();
+      ctx.moveTo(xx, yy - 5);
+      ctx.lineTo(xx + 5, yy);
+      ctx.lineTo(xx, yy + 5);
+      ctx.lineTo(xx - 5, yy);
+      ctx.closePath();
+      ctx.fill();
+    }
     if (!run || visible === 0) return;
+    if (descent?.end < visible) {
+      ctx.strokeStyle = "#efa18a";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let k = descent.start; k <= descent.end; k++) {
+        const xx = x(run.voltage[k]), yy = y(run.current[k]);
+        if (k === descent.start) ctx.moveTo(xx, yy);
+        else ctx.lineTo(xx, yy);
+      }
+      ctx.stroke();
+    }
     const cursor = Math.min(index, visible - 1),
       cx = x(run.voltage[cursor]),
       cy = y(run.current[cursor]);
@@ -148,7 +172,9 @@ export function createChart(canvas, onSelect) {
     onSelect(Math.max(0, Math.min(visible - 1, next)));
   });
   return {
-    show(active, other, i, markers, count) {
+    show(active, other, i, markers, count, manualPoints, drop) {
+      points = manualPoints;
+      descent = drop;
       run = active;
       comparison = other;
       index = i;
@@ -159,7 +185,8 @@ export function createChart(canvas, onSelect) {
       canvas.setAttribute("aria-valuenow", i);
       canvas.setAttribute(
         "aria-valuetext",
-        active ? active.voltage[i] + " V, " + active.current[i] + " pA" : "Sin datos",
+        active ? active.voltage[i] + " V, " + active.current[i] + " pA" :
+          points.length ? points.length + " lecturas puntuales" : "Sin datos",
       );
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(draw);

@@ -1,91 +1,46 @@
-# Franck–Hertz · Diseño del laboratorio virtual
+# Franck–Hertz, 1914 · La historia de una caída de corriente
 
-**¿Qué puede decirnos una caída de corriente sobre la energía de un átomo?** El estudiante parte de una predicción, calibra un picoamperímetro y toma datos en un tubo con vapor de mercurio. La gráfica comienza vacía. Al terminar, podrá señalar dos mínimos de su propia corrida, estimar la energía de excitación y explicar por qué otra corrida, tomada con el mismo equipo, podría resultar ilegible.
+**Berlín, 1914.** James Franck y Gustav Hertz hacen pasar electrones por vapor de mercurio. Quieren averiguar qué ocurre cuando un electrón choca con un átomo. Desde fuera del tubo pueden variar un voltaje y leer una corriente. Tú vas a reconstruir cómo esas dos lecturas permitieron investigar el interior del átomo.
 
-Se elige **mercurio** entre los dos gases admitidos por el catálogo. El voltaje de aceleración, el voltaje de frenado y la temperatura del horno gobiernan el experimento. La lectura primaria es la corriente del colector en picoamperios (pA).
+El giro de la crónica aparece al señalar una caída en la propia curva. El estudiante decide dónde comienza, dónde termina y si supera las fluctuaciones de su equipo. La calibración digital, la comparación de corridas y las anotaciones con cursores pertenecen a la reconstrucción actual. [Conferencia de Franck](https://www.nobelprize.org/uploads/2018/06/franck-lecture.pdf) · [Reconstrucción histórica de la APS](https://meetings-archive.aps.org/apr/2013/t15/3)
 
-## Estructura de la página
+## Las seis escenas
 
-La cabecera enlaza **Pregunta inicial**, **Banco experimental** y **Cuaderno**. Una entrada adicional, **Guía y modelo**, permite consultar el manual y volver al mismo punto del experimento. El banco ocupa el centro de la página. Calibrar, adquirir y comparar son operaciones sobre ese mismo banco, de modo que el estudiante puede repetir una medida sin perder de vista la anterior.
-
-```text
-Franck–Hertz     Pregunta inicial · Banco experimental · Cuaderno       Guía y modelo
-
-Banco experimental                     Corrida seleccionada A
-┌─────────────────────────────┬────────────────────────────────────────────────┐
-│ MANDOS                      │ TUBO DE MERCURIO EN EL HORNO                   │
-│ Temperatura del horno  [°C] │ Cátodo → aceleración → rejilla → colector      │
-│ Voltaje de frenado      [V] │                                     │          │
-│ Voltaje de aceleración  [V] │                              Picoamperímetro   │
-│ Inicio · fin · paso     [V] │                                  lectura [pA]  │
-│                             ├────────────────────────────────────────────────┤
-│ [Calibrar cero]             │ Corriente [pA]                                 │
-│ [Adquirir barrido]          │     retícula y muestras de la corrida          │
-│                             │                     Voltaje de aceleración [V] │
-└─────────────────────────────┴────────────────────────────────────────────────┘
-[Colocar cursor]   [Ver tabla de muestras]   [Comparar corridas]   [Exportar CSV]
-```
-
-En escritorio, los mandos ocupan aproximadamente un tercio del ancho. El tubo y la lectura digital quedan encima de la curva para seguir con la vista el trayecto del electrón hasta el instrumento. En móvil, los mandos se agrupan en un panel plegable y el orden de lectura es tubo, amperímetro, gráfica y tabla. Las marcas se pueden colocar con puntero, flechas del teclado o selección de una fila. La curva seleccionada se dibuja en azul continuo sobre una retícula tenue. La de comparación lleva trazo discontinuo y cada corrida conserva su letra. Los datos saturados llevan además un símbolo de sobreescala. Con movimiento reducido, el tubo muestra posiciones sucesivas y conserva las mismas lecturas.
-
-## Recorrido experimental
-
-### 1. Predecir qué hará la corriente
-
-La primera pantalla muestra el tubo, una pregunta y unos ejes vacíos. *«Si aceleras más los electrones, ¿esperas que la corriente siga creciendo? Dibuja o describe tu predicción».* Una frase sitúa el problema de 1914. La teoría cinética clásica de colisiones admite una transferencia continua de energía. Para este montaje, la hipótesis clásica del catálogo anticipa una corriente que crece de forma monótona. El botón **Ir al banco** conserva la predicción en el cuaderno para contrastarla al final. [Contexto físico e histórico, Georgia State University](https://hyperphysics.phy-astr.gsu.edu/hbase/FrHz.html)
-
-### 2. Calibrar y reconocer el ruido
-
-**Calibrar cero** conecta el medidor a una entrada de corriente nula. El estudiante toma varias lecturas, observa cómo fluctúan, ajusta el cero del instrumento y comprueba el ajuste con otra serie. El cuaderno guarda la corrección aplicada y las lecturas de verificación. El visor plantea dos preguntas que se responden con esas lecturas. *¿El promedio está cerca de cero? ¿Qué dispersión queda después del ajuste?* Al volver a **Medir corriente**, el colector queda conectado al picoamperímetro.
-
-### 3. Adquirir una curva y mirar dentro del tubo
-
-El estudiante fija la temperatura del horno y el frenado, elige el inicio, fin y paso del voltaje de aceleración y pulsa **Adquirir barrido**. Una muestra aparece en la gráfica por cada lectura del instrumento. La tabla conserva los mismos pares de voltaje y corriente con la resolución del equipo. Al terminar, la corrida guarda sus ajustes y su calibración. Cambiar un mando prepara otra adquisición y mantiene identificables los datos ya tomados.
-
-| Mando | Qué cambia en el esquema | Qué puede observarse en los datos |
+| Escena y pregunta | Operación | Evidencia que lleva a la siguiente decisión |
 | --- | --- | --- |
-| Aceleración, en V | Una flecha entre cátodo y rejilla indica el campo acelerador. La trayectoria ilustrativa muestra dónde un electrón puede excitar un átomo. | Durante el barrido, la corriente puede caer aunque aumente el voltaje. Una colisión inelástica cerca de la rejilla deja a parte de los electrones con energía insuficiente para alcanzar el colector. |
-| Frenado, en V | Entre rejilla y colector se muestra el campo opuesto al avance. | A igual aceleración, un frenado mayor exige más energía para alcanzar el colector y modifica la corriente recogida. |
-| Horno, en °C | La densidad de puntos dentro del tubo representa la densidad del vapor. | Al enfriar el horno baja la presión de vapor, se reducen las colisiones y los mínimos pierden contraste. |
+| **1. Berlín, 1914.** Si aceleras más los electrones, ¿esperas que lleguen más al colector en todo el recorrido? | En Exploración, observa el tubo y los ejes vacíos. Escribe tu predicción y elige **Poner a prueba mi predicción**. | La predicción queda en el cuaderno y reaparece junto a la primera curva. |
+| **2. Antes de confiar en una caída.** ¿Qué marca el instrumento cuando la entrada es cero? | En el picoamperímetro, desconecta el colector, toma doce lecturas, corrige el cero y mide otra serie. | Los dos promedios y sus dispersiones dan una escala con la que juzgar si una caída merece investigación. |
+| **3. Cómo se construye una curva.** ¿Qué pudo pasar entre dos lecturas? | Conecta el colector. Toca la fuente aceleradora y registra la corriente a dos voltajes distintos, conservando horno, frenado y corrección. | Cada par de valores ocupa un punto en los ejes. **Recorrer el voltaje** investiga el espacio entre puntos. |
+| **4. La corriente cae.** ¿Qué ocurrió dentro del tubo? | Adquiere a 175 °C y 1,6 V de frenado, de 0 a 30 V en pasos de 0,2 V. Señala dos muestras que delimiten una caída. | Las lecturas acotan el descenso. Consulta la rejilla para explicar por qué un electrón podría quedar frenado y vuelve a la misma muestra. |
+| **5. La distancia entre las caídas.** ¿Fue un descenso aislado? | Elige tres valles consecutivos y anota dos separaciones con un valle compartido. Si alguno resulta ilegible, indica dónde y por qué. | Estima $\Delta E\approx e\,\Delta V$ y su incertidumbre. Decide si una pérdida característica explica ambos intervalos. |
+| **6. Los límites de la evidencia.** ¿Hasta dónde sostienes tu explicación? | Repite la referencia, enfría a 35 °C y, de vuelta a 175 °C, extiende hasta 55 V. Compara las curvas con la referencia y cita el tramo útil y el ilegible. | Escribe tu interpretación y elige **Contrastar con la historia**. El umbral, su primera interpretación como ionización y la pista ultravioleta permiten discutir qué aporta una segunda observación. |
 
-Al seleccionar una muestra, el cursor sitúa el punto en la curva y el esquema recupera las condiciones de esa lectura. La trayectoria ilustra un electrón posible. El amperímetro mide el efecto del conjunto.
+## Del tubo al cuaderno
 
-### 4. Medir el intervalo y defender la inferencia
+**Exploración** presenta la pregunta histórica y ofrece una entrada directa a la experimentación libre. **Simulador** destaca una operación en función de las medidas que ya existen. El montaje reúne el horno, las dos fuentes y el picoamperímetro. Cada pieza abre su mando debajo del esquema. En escritorio la curva queda al lado y en móvil a continuación, con un acceso directo desde la acción de adquirir.
 
-El gráfico se amplía con **Colocar cursor**. El estudiante identifica dos mínimos vecinos, coloca A y B sobre muestras adquiridas y lee sus coordenadas. Puede mover cada marca un paso para ver cuánto cambia su elección. El cuaderno registra los voltajes y ofrece espacio para que calcule **ΔV = |V(B) − V(A)|**, repita la lectura en otro par de mínimos y estime la energía mediante **ΔE ≈ e · ΔV**, donde *e* es la magnitud de la carga del electrón. El estudiante introduce su estimación, la unidad y la justificación. Los cursores permanecen bajo su control, incluso cuando un valle es ambiguo.
+Los rombos representan lecturas puntuales. El trazo continuo corresponde a la corrida activa y el discontinuo, a la comparación. La selección por puntero, teclado, deslizador o tabla opera sobre las mismas muestras. El estudiante coloca las marcas. Puede revisar un intervalo, recuperar sus cursores y justificar un valle ilegible. Una primera corrida fría o recortada queda disponible al preparar una referencia.
 
-Junto a la conclusión quedan la predicción inicial, el paso del barrido y los intervalos anotados. La pregunta de cierre es «¿Se repite la separación dentro de lo que permiten leer el paso y el ruido?». Si el fondo de un valle ocupa varias muestras, el estudiante puede anotar los voltajes extremos que considera plausibles y comprobar cuánto cambia el intervalo al mover una marca. Esa variación da una escala de incertidumbre a su conclusión. Puede dejar un tramo como **ilegible** y señalar por qué.
-
-### 5. Poner a prueba los límites
-
-**Comparar corridas** conserva la primera curva como referencia. El estudiante cambia una sola condición por vez. Las curvas usan los mismos ejes y la leyenda muestra los ajustes de cada una.
-
-| Prueba | Operación desde el banco | Evidencia que debe quedar visible |
-| --- | --- | --- |
-| Repetibilidad | Repetir el barrido con los mismos ajustes y una nueva realización del ruido térmico. | Las muestras fluctúan entre corridas. Se puede comparar cuánto varía la posición leída de un mínimo. |
-| Horno frío | Bajar mucho la temperatura y repetir el barrido de referencia. | La caída de presión reduce tanto las colisiones que los picos periódicos dejan de distinguirse. La tabla sigue registrando corriente. |
-| Descarga | Recuperar la temperatura de referencia y extender el barrido a voltajes altos. | La avalancha aumenta la corriente hasta saturar el picoamperímetro. El trazo alcanza el fondo de escala y las muestras recortadas se identifican también en la tabla y el CSV. |
-
-**Exportar CSV** entrega las muestras con el identificador de corrida, voltaje en V, corriente leída en pA, temperatura, frenado, paso, corrección de cero, rango y estado de saturación. Así se puede reconstruir la comparación y justificar qué tramo se utilizó para medir.
+**Cuaderno** reúne la predicción, las dos series de cero, los puntos, la caída señalada, las separaciones, las condiciones, la incertidumbre y la conclusión. **Guía y modelo** abre la operación en curso y permite volver al control consultado. Allí se encuentra el visor opcional de un electrón. El soporte descargado conserva los cuatro apartados y sus ecuaciones para la sustentación.
 
 ## Guía y modelo · Documento de soporte
 
-Los lineamientos piden entregar el código funcional del simulador junto con un documento de soporte conciso. **Guía y modelo** dará acceso a los cuatro apartados del documento. Las formulaciones de abajo son propuestas de diseño. En la entrega, el soporte describirá las ecuaciones y los parámetros que efectivamente use el código.
+La guía enlaza las decisiones del estudiante con las ecuaciones y los parámetros que usa el código. El mismo contenido se puede descargar y consultar sin conexión.
 
-| Apartado del soporte | Contenido que deberá poder contrastarse con el banco |
+| Apartado del soporte | Contenido que deberá poder contrastarse con el simulador |
 | --- | --- |
 | **Contexto histórico y relevancia** | Situar el experimento de Franck y Hertz, formular la expectativa clásica y explicar por qué las caídas periódicas aportaron evidencia de niveles de excitación discretos. Retomar la predicción inicial y una medición concreta. |
 | **Modelo físico y matemático** | Documentar el campo acelerador, la energía ganada entre colisiones, el umbral de excitación y la condición de llegada al colector. Relacionar la temperatura con la presión de vapor y la probabilidad de colisión. Dar las ecuaciones, parámetros, unidades y rangos usados en el código, incluida la respuesta del instrumento. |
-| **Manual y miniguía** | Describir los tres mandos, el picoamperímetro, los cursores y la tabla. Llevar al usuario desde la verificación del cero hasta la medida de dos intervalos y la comparación con una corrida fría. Publicar los ajustes de partida con los que se resuelvan, como mínimo, tres valles en el banco entregado. |
+| **Manual y miniguía** | Describir los tres mandos, el picoamperímetro, los cursores y la tabla. Llevar al usuario desde la verificación del cero hasta la medida de dos intervalos y la comparación con una corrida fría. Publicar los ajustes de partida con los que se resuelvan, como mínimo, tres valles en la referencia. |
 | **Supuestos y límites de validez** | Declarar las aproximaciones del transporte y las condiciones en las que los mínimos se resuelven. Mostrar un tramo medible, una corrida fría y un tramo saturado. Explicar por separado la pérdida física de contraste en el gas y la pérdida de información al recortar una lectura. |
 
-**Modelo propuesto para la señal.** En un tramo donde el electrón atraviesa una diferencia de potencial aceleradora ΔU, su energía cinética aumenta en *e·ΔU*. Una colisión excitadora puede ocurrir al superar el umbral y resta una energía de excitación. La densidad del vapor se estima con $n=P_{\mathrm{vap}}(T)/(k_{\mathrm B}T)$, donde $T$ es la temperatura absoluta, $P_{\mathrm{vap}}$ la presión de vapor de equilibrio y $k_{\mathrm B}$ la constante de Boltzmann. La probabilidad de colisión excitadora en una distancia Δx puede representarse por *1 − exp(−nσΔx)* con una sección eficaz σ dependiente de la energía y nula bajo el umbral. La corriente es proporcional a la fracción de electrones cuya energía cinética en la dirección del colector supera la barrera de frenado.
+**Modelo implementado para la señal.** En un tramo donde el electrón atraviesa una diferencia de potencial aceleradora ΔU, su energía cinética aumenta en *e·ΔU*. Una colisión excitadora puede ocurrir al superar el umbral y resta una energía de excitación. La densidad del vapor se estima con $n=P_{\mathrm{vap}}(T)/(k_{\mathrm B}T)$, donde $T$ es la temperatura absoluta, $P_{\mathrm{vap}}$ la presión de vapor de equilibrio y $k_{\mathrm B}$ la constante de Boltzmann. La probabilidad de colisión excitadora en una distancia Δx puede representarse por *1 − exp(−nσΔx)* con una sección eficaz σ dependiente de la energía y nula bajo el umbral. La corriente es proporcional a la fracción de electrones cuya energía cinética en la dirección del colector supera la barrera de frenado.
 
-**Modelo propuesto para el instrumento.** A la corriente colectada se suma la contribución de descarga en el régimen de alto voltaje, el desplazamiento de cero residual y una fluctuación térmica de media nula. La lectura se redondea a la resolución y se recorta al rango del picoamperímetro. Para representar el ruido térmico de una resistencia equivalente $R$ del circuito de lectura, se propone muestrear una fluctuación gaussiana con desviación $\sigma_I=\sqrt{4k_{\mathrm B}T_{\mathrm{el}}B/R}$ en amperios. Aquí $B$ es el ancho de banda y $T_{\mathrm{el}}$ la temperatura absoluta de la electrónica. El horno gobierna la densidad del vapor. El soporte dará el rango, la resolución y la ley de crecimiento elegida para la descarga. La descarga puede representarse con una aproximación fenomenológica cuyo alcance sea reproducir la pérdida de la medición por saturación.
+**Modelo implementado para el instrumento.** A la corriente colectada se suma la contribución de descarga en el régimen de alto voltaje, el desplazamiento de cero residual y una fluctuación térmica de media nula. La lectura se redondea a la resolución y se recorta al rango del picoamperímetro. Para representar el ruido térmico de una resistencia equivalente $R$ del circuito de lectura, se muestrea una fluctuación gaussiana con desviación $\sigma_I=\sqrt{4k_{\mathrm B}T_{\mathrm{el}}B/R}$ en amperios. Aquí $B$ es el ancho de banda y $T_{\mathrm{el}}$ la temperatura absoluta de la electrónica. El horno gobierna la densidad del vapor. El instrumento redondea a 0,1 pA y limita la lectura a ±200 pA. Por encima de 38 V, la contribución fenomenológica de descarga puede llevar el medidor a su tope. La tabla y el CSV identifican cada muestra recortada.
 
 ## Verificación y sustentación
 
-La rúbrica asigna **50 % al simulador, 25 % al documento de soporte y 25 % a la sustentación oral de 40 minutos**. El banco debe permitir demostrar en vivo, desde los ejes vacíos, que el ajuste de cero cambia la lectura, que cada mando afecta al montaje, que se pueden obtener intervalos con datos crudos y que el frío y la descarga degradan la señal de maneras reconocibles.
+La rúbrica asigna **50 % al simulador, 25 % al documento de soporte y 25 % a la sustentación oral de 40 minutos**. Durante la demostración, el grupo puede partir de los ejes vacíos, medir la dispersión del cero y defender una estimación con dos intervalos propios. Las corridas fría y de alto voltaje permiten mostrar dos razones distintas para perder información.
 
 | Bloque exigido | Uso de la web durante la exposición |
 | --- | --- |
