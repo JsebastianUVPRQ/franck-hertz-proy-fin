@@ -1,5 +1,6 @@
 """Browser regression checks against a running Streamlit instance (see README)."""
 import os
+import csv
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -103,3 +104,126 @@ class TestResponsiveLaboratory(unittest.TestCase):
             self.assertTrue(main.evaluate("e => e.scrollWidth <= e.clientWidth + 1"))
             expect(frame.locator("#run-label")).to_have_text("Corrida A")
         self.assertTrue(controls.evaluate("e => e.open"))
+
+    def test_guided_intervals_help_and_notebook(self):
+        from playwright.sync_api import expect
+
+        page, frame = self.open_view(390, 844, touch=True)
+        field = frame.locator
+        button = lambda name: frame.get_by_role("button", name=name, exact=True)
+        button("Formular mi predicción").tap()
+        field("#prediction").fill("Espero que la corriente crezca.")
+        field("#after-prediction").tap()
+        expect(field("#open-cal")).to_be_in_viewport()
+        field("#open-cal").tap()
+        field("#zero").tap()
+        expect(field("#cal-comparison p")).to_have_count(1)
+        field("#correction").fill("2.7")
+        button("Ayuda con el cero").tap()
+        expect(field("#help-zero")).to_be_focused()
+        field("[data-return]").first.tap()
+        expect(field("#correction")).to_be_focused()
+        expect(field("#correction")).to_have_value("2.7")
+        field("#zero").tap()
+        expect(field("#cal-comparison p")).to_have_count(2)
+        field("#finish-cal").tap()
+        field("#scan").tap()
+        expect(field("#run-label")).to_have_text("Corrida A")
+        field("#show-curve").tap()
+        expect(field("#chart")).to_be_in_viewport(ratio=0.95)
+        expect(field("#curve-prediction")).to_have_text("Espero que la corriente crezca.")
+
+        for a, b in [(34, 59), (59, 83)]:
+            field("#sample").fill(str(a))
+            field("#mark-a").tap()
+            field("#sample").fill(str(b))
+            field("#mark-b").tap()
+            field("#keep-pair").tap()
+            expect(field("#keep-pair")).to_be_disabled()
+            if a == 34:
+                field("#next-pair").tap()
+        field("#view-pair").tap()
+        expect(field("#pair-1")).to_be_focused()
+        expect(field(".pair-record")).to_have_count(2)
+        field("#interval-1").fill("4.8")
+        field("#note-1").fill("Valle ancho")
+        field("#pair-0 button").first.tap()
+        expect(field("#sample")).to_have_value("59")
+        expect(field("#marks-line")).to_contain_text("Cursor A · 6,8 V")
+        field("#sample").press("ArrowLeft")
+        button("Ayuda con los cursores").tap()
+        expect(field("#help-measure")).to_be_focused()
+        page.go_back()
+        expect(field("#sample")).to_be_focused()
+        expect(field("#sample")).to_have_value("58")
+        page.go_forward()
+        expect(field("#help-measure")).to_be_focused()
+        field("[data-return]").first.tap()
+        field("#mark-b").tap()
+        button("Actualizar intervalo").tap()
+        field("#view-pair").tap()
+        expect(field("#pair-0")).to_be_focused()
+        expect(field(".pair-record")).to_have_count(2)
+        field("#interval-0").fill("4.8")
+        field("#edit-prediction").tap()
+        field("#prediction").fill("Mi hipótesis inicial era crecimiento continuo.")
+        field("#after-prediction").tap()
+        expect(field("#edit-prediction")).to_be_focused()
+        expect(field("#closing-prediction")).to_contain_text("crecimiento continuo")
+        expect(field("#closing-intervals li")).to_have_count(2)
+        field("#estimate").fill("4.8")
+        field("#uncertainty").fill("-0.2")
+        downloads = []
+        page.on("download", lambda item: downloads.append(item))
+        field("#export-notes").tap()
+        expect(field("#uncertainty")).to_be_focused()
+        field("#uncertainty").fill("0.2")
+        field("#conclusion").fill("Los intervalos son compatibles con mi incertidumbre.")
+        button("Guía y modelo").tap()
+        field("[data-return]").first.tap()
+        expect(field("#conclusion")).to_be_focused()
+        with page.expect_download() as event:
+            field("#export-notes").tap()
+        content = Path(event.value.path()).read_text(encoding="utf-8")
+        self.assertEqual(len(downloads), 1)
+        for item in ("crecimiento continuo", "Valle ancho", "0.2 eV", "compatibles"):
+            self.assertIn(item, content)
+        page.reload()
+        expect(field("#conclusion")).to_have_value("Los intervalos son compatibles con mi incertidumbre.")
+        expect(field(".pair-record")).to_have_count(2)
+
+    def test_reference_and_contrasts_share_conditions_with_exports(self):
+        from playwright.sync_api import expect
+
+        page, frame = self.open_view(1280, 800)
+        field = frame.locator
+        frame.get_by_role("button", name="Abrir el simulador", exact=True).click()
+        expect(field("#open-cal")).to_be_in_viewport()
+        for mode, run, temperature, end in [
+            ("reference", "A", "175", "30"), ("repeat", "B", "175", "30"),
+            ("cold", "C", "35", "30"), ("high", "D", "175", "55"),
+        ]:
+            field('[data-prepare="' + mode + '"]').click()
+            expect(field("#scan")).to_be_focused()
+            expect(field("#temperature")).to_have_value(temperature)
+            expect(field("#end")).to_have_value(end)
+            field("#scan").click()
+            expect(field("#run-label")).to_have_text("Corrida " + run)
+            if run != "A":
+                expect(field("#compare-run")).to_have_value("A")
+        legend = field("#plot-legend")
+        expect(legend).to_contain_text("Corrida D · 0–55 V")
+        expect(legend).to_contain_text("Corrida A · 0–30 V")
+        expect(legend).to_contain_text("Sobreescala")
+        field("#active-run").select_option("A")
+        with page.expect_download() as event:
+            field("#csv").click()
+        with Path(event.value.path()).open(encoding="utf-8", newline="") as csv_file:
+            rows = list(csv.DictReader(csv_file))
+        self.assertEqual(len(rows), 151)
+        self.assertEqual(rows[-1]["corrida"], "A")
+        frame.get_by_role("button", name="Abrir cuaderno", exact=True).click()
+        runs = field("#closing-runs li")
+        expect(runs).to_have_count(4)
+        for i, label in enumerate(("Referencia", "Repetición", "Horno frío", "Voltaje alto")):
+            expect(runs.nth(i)).to_contain_text(label)

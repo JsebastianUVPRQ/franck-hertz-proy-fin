@@ -300,53 +300,55 @@
       <details>
         <summary>3. Manual y miniguía de uso</summary>
         <ol>
-          <li>
+          <li id="help-predict">
             <strong>Predice</strong>
-            En Exploración abre «Formular predicción». Describe qué debería pasar al
+            En Exploración abre «Formular mi predicción». Describe qué debería pasar al
             subir la aceleración. El texto queda en el cuaderno de la pestaña.
           </li>
-          <li>
+          <li id="help-zero">
             <strong>Verifica el cero</strong>
             En el simulador abre «Calibrar cero» y pulsa «Tomar serie de
             cero». Con la entrada desconectada, observa doce lecturas. Suma el promedio residual a
             la corrección vigente y toma una segunda serie. Compara promedio y dispersión antes de
-            volver a «Medir corriente».
+            pulsar «Volver al tubo».
           </li>
-          <li>
+          <li id="help-point">
             <strong>Sondea el tubo</strong>
             Mueve «Aceleración manual» entre 0 y 60 V y pulsa «Leer un
             punto». El picoamperímetro mide en ese voltaje, con la temperatura y el frenado activos.
             La lectura pasa al cuaderno. El frenado admite de 0 a 4 V.
           </li>
-          <li>
+          <li id="help-path">
             <strong>Examina un electrón</strong>
             Abre «Examinar la energía de un electrón» y desplaza el
             instante del recorrido. El punto en el tubo y el marcador del perfil energético avanzan
             juntos. Cerrar el panel reanuda la animación cuando el navegador permite movimiento.
           </li>
-          <li>
+          <li id="help-scan">
             <strong>Adquiere la referencia</strong>
             Usa 175 °C, frenado de 1,6 V y barrido de 0 a 30 V en
             pasos de 0,2 V. Pulsa «Adquirir barrido». Estos ajustes resuelven al menos tres valles.
             El paso final puede ser menor cuando el intervalo elegido no es múltiplo del paso.
           </li>
-          <li>
+          <li id="help-measure">
             <strong>Mide el intervalo entre mínimos</strong>
             Inspecciona con el puntero, las flechas del teclado, el deslizador o una
             fila de la tabla. Coloca A en un mínimo y B en el siguiente. Pulsa «Anotar intervalo» y
-            calcula <span class="tex">\Delta V=\lvert V_B-V_A\rvert</span> en el cuaderno.
-            Repite con otra pareja y registra <span class="tex">\Delta E\approx e\,\Delta V</span>.
+            abre «Ver este intervalo en el cuaderno». Allí calcula <span class="tex">\Delta V=\lvert V_B-V_A\rvert</span>.
+            Usa «Revisar marcas en la curva» para corregir la selección o «Medir otro intervalo» para continuar
+            con otra pareja y registra <span class="tex">\Delta E\approx e\,\Delta V</span>.
             Escribe una incertidumbre que puedas defender a partir del paso, el ancho del valle y la
             dispersión entre repeticiones.
           </li>
-          <li>
+          <li id="help-compare">
             <strong>Repite y contrasta</strong>
-            Primero repite sin tocar los ajustes. Baja después el horno a
-            35 °C y adquiere otra corrida. Recupera 175 °C, extiende el extremo superior a 55 V y
-            vuelve a adquirir. El selector «Comparar con» superpone la referencia y la curva activa.
+            En «¿Cuándo desaparece la evidencia?», prepara primero una repetición con los ajustes
+            de referencia. Prepara después el horno frío a 35 °C y finalmente el voltaje alto
+            hasta 55 V a 175 °C. Pulsa «Adquirir barrido» en cada prueba. La referencia queda
+            superpuesta a la curva activa y puedes elegir otra corrida en «Comparar con».
             Las marcas ▲ señalan sobreescala.
           </li>
-          <li>
+          <li id="help-conclude">
             <strong>Conserva la evidencia</strong>
             Exporta el CSV de cada corrida y descarga el cuaderno con
             las calibraciones, las marcas, la estimación y la conclusión. El trabajo se conserva al

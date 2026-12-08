@@ -36,15 +36,12 @@
             </div>
             <h1>El experimento de<br /><em>Franck–Hertz</em></h1>
             <p>
-              ¿Cuánta energía puede absorber un átomo? Acelera electrones en vapor de mercurio y
-              busca la respuesta en una caída de corriente.
+              ¿Cuánta energía puede absorber un átomo? Antes de acelerar electrones en vapor de
+              mercurio, predice qué hará la corriente al subir el voltaje.
             </p>
             <div class="actions">
-              <button class="primary" data-go="banco">
-                <i data-icon="sliders"></i>Abrir el simulador</button
-              ><button class="secondary" data-go="historia">
-                <i data-icon="history"></i>Contexto histórico
-              </button>
+              <button class="primary" data-go="hipotesis">Formular mi predicción</button>
+              <button class="secondary" data-go="banco"><i data-icon="sliders"></i>Abrir el simulador</button>
             </div>
           </div>
           <figure class="specimen">
@@ -66,13 +63,35 @@
             </figcaption>
           </figure>
         </div>
+        <div class="wrap predict" id="hipotesis">
+          <div>
+            <div class="eyebrow"><span class="rule"></span>Pregunta inicial</div>
+            <h2>Si sube el voltaje, ¿siempre sube la corriente?</h2>
+            <p>
+              Imagina que cada choque pudiera transferir una fracción continua de energía. Describe
+              la forma que esperas ver al barrer el voltaje.
+            </p>
+            <div
+              class="empty-axes"
+              role="img"
+              aria-label="Ejes vacíos de corriente en función del voltaje"
+            >
+              <span>Corriente (pA)</span><span>Voltaje (V)</span>
+            </div>
+          </div>
+          <div class="pred-form">
+            <label for="prediction">Tu predicción</label
+            ><textarea id="prediction" rows="3" placeholder="Espero que la corriente…"></textarea
+            ><button class="primary" id="after-prediction" data-go="banco">Continuar al simulador</button>
+          </div>
+        </div>
         <div class="wrap itinerary">
           <div class="section-line">
             <div>
               <div class="eyebrow"><span class="rule"></span>Protocolo de laboratorio</div>
               <h2>Recorrido experimental</h2>
             </div>
-            <span class="meta">Física Fundamental V</span>
+            <button class="text-btn" data-go="historia">Contexto histórico</button>
           </div>
           <div class="chapter-grid">
             <button class="chapter chapter-a" data-go="hipotesis">
@@ -115,22 +134,11 @@
             <article>
               <span>1914</span>
               <div>
-                <h3>La caída inesperada</h3>
+                <h3>De la pregunta al instrumento</h3>
                 <p>
-                  En Berlín, James Franck y Gustav Hertz aceleraron electrones en vapor de mercurio.
-                  La corriente del colector caía repetidamente al aumentar el voltaje. En un primer
-                  momento atribuyeron la pérdida de energía a la ionización.
-                </p>
-              </div>
-            </article>
-            <article>
-              <span>1925</span>
-              <div>
-                <h3>De la colisión al nivel de energía</h3>
-                <p>
-                  La interpretación posterior identificó una excitación del átomo. Franck y Hertz
-                  recibieron el Nobel de Física por las leyes que gobiernan el impacto de un
-                  electrón sobre un átomo. La separación entre caídas es la pista que vas a medir.
+                  En Berlín, Franck y Hertz hicieron pasar electrones por vapor de mercurio.
+                  Variaron el voltaje acelerador y midieron cuántos electrones llegaban al colector.
+                  Tú puedes reconstruir esa curva, empezando con los ejes vacíos.
                 </p>
               </div>
             </article>
@@ -142,28 +150,7 @@
             >
           </div>
         </div>
-        <div class="wrap predict" id="hipotesis">
-          <div>
-            <div class="eyebrow"><span class="rule"></span>Pregunta inicial</div>
-            <h2>Si sube el voltaje, ¿siempre sube la corriente?</h2>
-            <p>
-              Imagina que cada choque pudiera transferir una fracción continua de energía. Describe
-              la forma que esperas ver al barrer el voltaje.
-            </p>
-            <div
-              class="empty-axes"
-              role="img"
-              aria-label="Ejes vacíos de corriente en función del voltaje"
-            >
-              <span>Corriente (pA)</span><span>Voltaje (V)</span>
-            </div>
-          </div>
-          <div class="pred-form">
-            <label for="prediction">Tu predicción</label
-            ><textarea id="prediction" rows="3" placeholder="Espero que la corriente…"></textarea
-            ><button class="primary" data-go="banco">Continuar al simulador</button>
-          </div>
-        </div>
+
       </section>
 
       <section class="page wrap internal" id="banco" hidden>
@@ -171,10 +158,20 @@
         <div class="section-line">
           <div>
             <h1>Simulador de <span class="experiment-name">Franck–Hertz</span></h1>
-            <p>Prepara el tubo, verifica el cero y adquiere una curva de corriente.</p>
           </div>
-          <button class="secondary" data-go="guia"><i data-icon="book"></i>Miniguía</button>
+          <button class="secondary" data-go="guia" data-manual="auto"><i data-icon="book"></i>Miniguía</button>
         </div>
+        <section class="procedure-band" aria-labelledby="procedure-title">
+          <div>
+            <h2 id="procedure-title">Comprueba el cero del picoamperímetro</h2>
+            <p id="procedure-hint"></p>
+          </div>
+          <div class="actions">
+            <button class="primary" id="open-cal"><i data-icon="target"></i>Calibrar cero</button>
+            <button class="secondary" id="scan"><i data-icon="play"></i>Adquirir barrido</button>
+            <button class="primary" id="show-curve" hidden>Ver mi curva</button>
+          </div>
+        </section>
         <div class="bench">
           <aside class="panel instrument-controls" aria-label="Operación del equipo">
             <details class="controls" id="controls" open>
@@ -183,6 +180,7 @@
                 <small id="settings-summary"></small>
               </summary>
               <div class="control-body">
+                <p class="small" id="config-state"></p>
                 <div class="field">
                   <label for="temperature"
                     >Temperatura del horno <output id="temperature-out"></output></label
@@ -240,12 +238,7 @@
                 </fieldset>
               </div>
             </details>
-            <div class="bench-actions">
-              <button class="secondary" id="open-cal">
-                <i data-icon="target"></i>Calibrar cero</button
-              ><button class="primary" id="scan"><i data-icon="play"></i>Adquirir barrido</button>
-              <p class="small" id="config-state">Ajustes listos para la primera corrida.</p>
-            </div>
+
           </aside>
           <div class="bench-right">
             <div class="panel tube-panel">
@@ -260,7 +253,7 @@
               </div>
             </div>
             <details id="path-details" class="panel path-detail">
-              <summary>Examinar la energía de un electrón</summary>
+              <summary id="path-summary">Examinar la energía de un electrón</summary>
               <p>
                 Recorre la trayectoria ilustrativa. El campo acelera al electrón y cada excitación
                 produce un descenso en su energía cinética.
@@ -273,6 +266,7 @@
               ><label for="phase">Instante del recorrido <output id="phase-out"></output></label
               ><input type="range" id="phase" min="0" max="100" value="38" step="1" />
               <p id="path-observation" class="small"></p>
+              <button class="text-btn" id="back-to-sample" hidden>Volver a la muestra de la curva</button>
             </details>
             <div class="panel chart-panel">
               <div class="panel-head">
@@ -290,6 +284,11 @@
                   </select></label
                 >
               </div>
+              <div id="curve-story" class="curve-story" hidden>
+                <strong>Tu predicción frente a la curva</strong>
+                <p id="curve-prediction"></p>
+                <p>¿En qué tramo aumenta el voltaje mientras cae la corriente?</p>
+              </div>
               <div class="chart-wrap">
                 <canvas
                   id="chart"
@@ -303,14 +302,22 @@
               </div>
               <div id="plot-legend" class="small"></div>
               <div class="inspect" id="inspection" hidden>
+                <p class="cursor-prompt" id="cursor-prompt"></p>
                 <label for="sample">Inspeccionar muestra <output id="sample-value"></output></label
                 ><input id="sample" type="range" value="0" min="0" max="0" />
                 <div class="actions">
-                  <button id="mark-a" class="secondary">Marcar A</button
-                  ><button id="mark-b" class="secondary">Marcar B</button
+                  <button id="mark-a" class="secondary">Marcar cursor A</button
+                  ><button id="mark-b" class="secondary">Marcar cursor B</button
                   ><button id="keep-pair" class="secondary">Anotar intervalo</button>
                 </div>
                 <p id="marks-line" class="readout"></p>
+                <div class="actions">
+                  <button id="view-pair" class="primary" hidden>Ver este intervalo en el cuaderno</button>
+                  <button id="next-pair" class="secondary" hidden>Medir otro intervalo</button>
+                  <button id="go-contrasts" class="secondary" hidden>Contrastar las corridas</button>
+                  <button class="text-btn" data-go="guia" data-manual="measure">Ayuda con los cursores</button>
+                  <button class="text-btn" id="inspect-path">Examinar el electrón de esta muestra</button>
+                </div>
               </div>
               <details id="sample-table">
                 <summary>Tabla de muestras</summary>
@@ -339,12 +346,18 @@
         <div class="callout">
           <i data-icon="layers"></i>
           <div>
-            <h3>¿Cuándo desaparece la evidencia?</h3>
+            <h3 id="contrast-title">¿Cuándo desaparece la evidencia?</h3>
             <p>
               Conserva tu corrida de referencia. Repite a 35 °C para reducir las colisiones. Luego
               recupera 175 °C y extiende el barrido hasta 55 V para observar la descarga y la
               saturación.
             </p>
+            <div class="actions" id="contrast-actions">
+              <button class="secondary" data-prepare="reference">Preparar referencia</button>
+              <button class="secondary" data-prepare="repeat">Repetir la referencia</button>
+              <button class="secondary" data-prepare="cold">Preparar horno frío</button>
+              <button class="secondary" data-prepare="high">Preparar voltaje alto</button>
+            </div>
           </div>
         </div>
       </section>
@@ -364,7 +377,7 @@
           <article class="panel note">
             <h2>Predicción inicial</h2>
             <p id="saved-pred"></p>
-            <button class="text-btn" data-go="hipotesis">Editar predicción</button>
+            <button id="edit-prediction" class="text-btn" data-go="hipotesis">Editar predicción</button>
           </article>
           <article class="panel note">
             <h2>Registro de calibración</h2>
@@ -384,7 +397,16 @@
           <div id="pairs"></div>
         </article>
         <article class="panel note">
-          <h2>Interpretación</h2>
+          <h2 id="interpretation">Del intervalo a la energía del átomo</h2>
+          <p id="historical-outcome" hidden>En 1914, Franck y Hertz atribuyeron las caídas a la ionización. La interpretación
+            posterior las relacionó con la excitación de estados internos del mercurio.
+            En 1925 recibieron el Nobel de Física por sus estudios del choque entre electrones y átomos.</p>
+          <div class="evidence">
+            <h3>Tu predicción</h3><p id="closing-prediction"></p>
+            <h3>Tus intervalos</h3><ul id="closing-intervals"></ul>
+            <h3>Condiciones de las corridas</h3><ul id="closing-runs"></ul>
+            <button class="text-btn" id="notebook-contrasts" hidden>Preparar un contraste en el simulador</button>
+          </div>
           <p>
             Para una separación <span class="tex">\Delta V</span>, la energía transferida se estima
             con <span class="tex">\Delta E \approx e\,\Delta V</span>. ¿Tu evidencia
@@ -407,7 +429,7 @@
                 placeholder="Tu incertidumbre"
             /></label>
           </div>
-          <label for="conclusion">Conclusión y tramos ilegibles</label
+          <label for="conclusion">¿Qué separación se repite en tu curva, y por qué deja de poder medirse al enfriar el horno o al saturar el instrumento?</label
           ><textarea
             id="conclusion"
             rows="4"
@@ -433,8 +455,9 @@
             ><i data-icon="download"></i>Descargar soporte</a
           >
         </div>
+        <button class="secondary guide-return" data-return>Volver a la práctica</button>
         <div id="guide-body" class="guide-body"></div>
-        <button class="primary" data-go="banco">Volver al simulador</button>
+        <button class="primary" data-return>Volver a la práctica</button>
       </section>
       <footer>
         <div class="wrap">
@@ -442,9 +465,9 @@
         </div>
       </footer>
     </main>
-    <dialog id="cal-dialog">
+    <dialog id="cal-dialog" aria-labelledby="cal-title">
       <div class="panel-head">
-        <h2>Calibración del cero</h2>
+        <h2 id="cal-title">Calibración del cero</h2>
         <button id="close-cal" aria-label="Cerrar calibración" class="close">×</button>
       </div>
       <p>
@@ -452,12 +475,14 @@
         Verifica el ajuste con otra serie.
       </p>
       <div id="cal-values" class="cal-values">Esperando la primera serie.</div>
+      <div id="cal-comparison" aria-live="polite"></div>
+      <p class="small" id="cal-feedback"></p>
       <label for="correction">Corrección que se resta (pA)</label
       ><input type="number" id="correction" min="-10" max="10" step="0.1" value="0" />
-      <p class="small" id="cal-feedback"></p>
       <div class="actions">
         <button id="zero" class="primary">Tomar serie de cero</button
-        ><button id="finish-cal" class="secondary">Medir corriente</button>
+        ><button id="finish-cal" class="secondary">Volver al tubo</button>
+        <button class="text-btn" data-go="guia" data-manual="zero">Ayuda con el cero</button>
       </div>
     </dialog>
     <div role="status" aria-live="polite" id="status" class="toast" hidden></div>

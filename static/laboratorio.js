@@ -1,5 +1,6 @@
 import { createTube } from "./tubo.js";
 import { createChart } from "./grafica.js";
+import { createNavigation } from "./navegacion.js";
 
 const $ = (id) => document.getElementById(id);
 const fmt = (value, digits = 1) =>
@@ -47,6 +48,8 @@ const fresh = {
   estimate: "",
   uncertainty: "",
   page: "inicio",
+  editPair: null,
+  preparation: null,
 };
 let state = fresh;
 try {
@@ -97,9 +100,7 @@ function nextLabel(n) {
     label = String.fromCharCode(65 + ((i - 1) % 26)) + label;
   return label;
 }
-function go(id, moveFocus = true) {
-  const target = ["historia", "hipotesis"].includes(id) ? "inicio" : id;
-  if (!["inicio", "banco", "cuaderno", "guia"].includes(target)) return;
+function showPage(target) {
   document.querySelectorAll(".page").forEach((el) => (el.hidden = el.id !== target));
   for (const b of document.querySelectorAll("header [data-go]")) {
     if (b.dataset.go === target) b.setAttribute("aria-current", "page");
@@ -112,18 +113,27 @@ function go(id, moveFocus = true) {
     renderBank();
     requestAnimationFrame(() => chart.draw());
   }
-  if (moveFocus) {
-    const el = id === target ? $("contenido") : $(id);
-    if (el !== $("contenido")) el.tabIndex = -1;
-    el.focus({ preventScroll: true });
-    if (id === target) $("contenido").scrollTo(0, 0);
-    else el.scrollIntoView({ block: "start" });
-  }
 }
-document.addEventListener("click", (event) => {
-  const b = event.target.closest("[data-go]");
-  if (b) go(b.dataset.go);
-});
+function manualStep(control, explicit) {
+  if (explicit === "zero") return ["zero", ["zero", "correction"].includes(control) ? control : "correction"];
+  if (explicit === "measure")
+    return ["measure", ["chart", "mark-a", "mark-b", "sample"].includes(control) ? control : "sample"];
+  if (control?.startsWith("row-")) return ["measure", control];
+  const topics = {
+    zero: ["open-cal", "correction", "zero"],
+    point: ["probe", "probe-voltage"],
+    path: ["phase", "path-summary"],
+    scan: ["scan", "brake", "start", "end", "temperature", "step", "finish-cal"],
+    compare: ["compare-run", "active-run"],
+    measure: ["sample", "chart", "mark-a", "mark-b", "keep-pair", "show-curve", "view-pair", "next-pair"],
+  };
+  for (const [topic, ids] of Object.entries(topics)) {
+    if (ids.includes(control))
+      return [topic, control === "finish-cal" ? "scan" : control];
+  }
+  if (active()) return ["measure", "sample"];
+  return state.series.length >= 2 ? ["scan", "scan"] : ["zero", "open-cal"];
+}
 function post(type, fields = {}) {
   window.parent.postMessage(
     { isStreamlitMessage: true, type: "streamlit:" + type, ...fields },
@@ -163,6 +173,7 @@ window.addEventListener("message", (event) => {
   const reply = event.data.args?.reply;
   if (reply?.id && reply.id === pending?.id && reply.id !== lastReply) {
     lastReply = reply.id;
+    const request = pending;
     pending = null;
     clearTimeout(waitTimer);
     if (reply.error) notify(reply.error);
@@ -173,6 +184,9 @@ window.addEventListener("message", (event) => {
       state.runs.push(run);
       if (state.compare === run.id) state.compare = null;
       state.active = run.id;
+      if (request.compareWith) state.compare = request.compareWith;
+      state.preparation = null;
+      state.editPair = null;
       state.indices[run.id] = 0;
       inspecting = true;
       fillRunSelectors();
@@ -189,7 +203,8 @@ window.addEventListener("message", (event) => {
     } else if (reply.series) {
       state.series.push({ ...reply.series, date: new Date().toISOString() });
       renderCal();
-      renderNotes();
+      renderBank();
+      if (state.page === "cuaderno") renderNotes();
       save();
     }
   }
@@ -243,8 +258,7 @@ function fillRunSelectors() {
   if (!state.runs.length) addOption(a, "", "Sin datos");
   addOption(b, "", "Ninguna");
   for (const r of state.runs) {
-    const title =
-      r.id + " · " + fmt(r.settings.temperature) + " °C · " + fmt(r.settings.brake) + " V de freno";
+    const title = describe(r);
     addOption(a, r.id, title);
     if (r.id !== state.active) addOption(b, r.id, title);
   }
@@ -255,6 +269,7 @@ function fillRunSelectors() {
 }
 $("active-run").addEventListener("change", (e) => {
   state.active = e.target.value;
+  state.editPair = null;
   if (state.compare === state.active) state.compare = null;
   inspecting = true;
   save();
@@ -269,8 +284,8 @@ $("compare-run").addEventListener("change", (e) => {
 function describe(run) {
   const s = run.settings;
   return (
-    run.id +
-    " · " +
+    "Corrida " + run.id +
+    " · " + fmt(s.start) + "–" + fmt(s.end) + " V · " +
     fmt(s.temperature) +
     " °C · frenado " +
     fmt(s.brake) +
@@ -313,7 +328,7 @@ function updatePlot() {
     ? ["A", "B"]
         .map(
           (letter) =>
-            letter +
+            "Cursor " + letter +
             " · " +
             (k[letter] != null
               ? fmt(r.voltage[k[letter]]) + " V, " + fmt(r.current[k[letter]]) + " pA"
@@ -321,7 +336,20 @@ function updatePlot() {
         )
         .join("     /     ")
     : "";
-  $("keep-pair").disabled = !r || k.A == null || k.B == null || k.A === k.B;
+  const existing = matchingPair();
+  const editing = state.editPair != null && state.pairs[state.editPair]?.run === r?.id;
+  $("keep-pair").textContent = editing ? "Actualizar intervalo" : "Anotar intervalo";
+  $("keep-pair").disabled = !r || progress !== null || k.A == null || k.B == null ||
+    k.A === k.B || existing !== -1;
+  $("view-pair").hidden = existing === -1;
+  $("next-pair").hidden = existing === -1 && !editing;
+  $("go-contrasts").hidden = state.pairs.length < 2;
+  $("cursor-prompt").textContent = editing
+    ? "Revisa los cursores y actualiza este intervalo. Si cambias las marcas, vuelve a calcular la diferencia."
+    : k.A == null ? "Marca con A el fondo de un valle y con B el del siguiente."
+    : k.B == null ? "Ahora mueve el cursor al fondo del valle vecino y marca B."
+    : existing === -1 ? "Compara las dos lecturas y anota el intervalo si los valles son vecinos."
+    : "Este intervalo ya está en tu cuaderno. Mide otro par para contrastar la separación.";
   const cfg = r && inspecting ? r.settings : state.settings;
   $("tube-mode").textContent = point
     ? "Punto manual · " + fmt(point.temperature) + " °C"
@@ -412,6 +440,45 @@ function settingsChanged() {
       r.correction !== state.correction)
   );
 }
+function referenceRun() {
+  return state.runs.find((r) => Object.keys(defaults).every((k) => r.settings[k] === defaults[k]));
+}
+function renderProcedure() {
+  const run = active();
+  const changed = settingsChanged();
+  const s = state.settings;
+  const ref = referenceRun();
+  let action = "open-cal";
+  let title = "Comprueba el cero del picoamperímetro";
+  let hint = state.series.length ? "Aplica la corrección y toma una segunda serie para comprobar el ajuste."
+    : "Con el colector desconectado, mide qué corriente indica el instrumento.";
+  if (run && !changed && !state.preparation) {
+    action = "show-curve";
+    title = "Examina la corriente de la corrida " + run.id;
+    hint = "Busca dos valles vecinos y examina la separación entre ellos.";
+  } else if (state.series.length >= 2 || changed || state.preparation) {
+    action = "scan";
+    title = "Mide la corriente al recorrer el voltaje";
+    hint = "El barrido mide de " + fmt(s.start) + " a " + fmt(s.end) + " V en pasos de " +
+      fmt(s.step) + " V, a " + fmt(s.temperature) + " °C y con " + fmt(s.brake) + " V de frenado.";
+    if (ref && state.preparation && state.preparation !== "reference")
+      hint += " Se usa el mismo ajuste de cero que en la referencia " + ref.id + " para comparar ambas curvas.";
+  }
+  $("procedure-title").textContent = title;
+  $("procedure-hint").textContent = hint;
+  for (const id of ["open-cal", "scan", "show-curve"]) {
+    $(id).classList.toggle("primary", id === action);
+    $(id).classList.toggle("secondary", id !== action);
+  }
+  const buttons = $(action).parentElement;
+  if (buttons.firstElementChild !== $(action)) buttons.prepend($(action));
+  $("show-curve").hidden = !run;
+  $("curve-story").hidden = !run;
+  $("back-to-sample").hidden = !run;
+  $("curve-prediction").textContent = state.prediction || "Todavía puedes escribir tu predicción en Exploración.";
+  for (const button of $("contrast-actions").querySelectorAll("button"))
+    button.hidden = button.dataset.prepare === "reference" ? !!ref : !ref;
+}
 function renderBank() {
   const { temperature, brake, start, end } = state.settings;
   $("settings-summary").textContent =
@@ -425,6 +492,7 @@ function renderBank() {
       ? "Los ajustes coinciden con la corrida seleccionada."
       : "Ajustes listos para la primera corrida.";
   $("csv").disabled = !active();
+  renderProcedure();
   updatePlot();
   renderTable();
   busy();
@@ -434,6 +502,7 @@ for (const name of Object.keys(defaults)) {
   el.value = state.settings[name];
   el.addEventListener("input", () => {
     if (!el.value || !el.validity.valid) return;
+    state.preparation = null;
     state.settings[name] = Number(el.value);
     inspecting = false;
     manualReading = null;
@@ -471,7 +540,37 @@ $("scan").onclick = () => {
     $("end").focus();
     return;
   }
-  send("scan", { settings: { ...state.settings } });
+  const compareWith = state.preparation && state.preparation !== "reference" ? referenceRun()?.id : null;
+  send("scan", { settings: { ...state.settings }, compareWith });
+};
+$("show-curve").onclick = () => {
+  $("status").hidden = true;
+  nav.reveal("chart");
+};
+$("inspect-path").onclick = () => {
+  selectSample(position());
+  $("path-details").open = true;
+  nav.reveal("phase");
+};
+$("back-to-sample").onclick = () => nav.reveal("sample");
+$("go-contrasts").onclick = () => nav.reveal("contrast-title");
+$("notebook-contrasts").onclick = () => nav.go("banco", "contrast-title", { from: "interpretation" });
+$("contrast-actions").onclick = (event) => {
+  const mode = event.target.closest("[data-prepare]")?.dataset.prepare;
+  if (!mode) return;
+  const ref = referenceRun();
+  if (mode !== "reference" && !ref) return;
+  state.settings = { ...defaults };
+  if (ref && mode === "cold") state.settings.temperature = 35;
+  if (ref && mode === "high") state.settings.end = 55;
+  if (ref && mode !== "reference") state.correction = ref.correction;
+  state.preparation = mode;
+  for (const name of Object.keys(defaults)) $(name).value = state.settings[name];
+  inspecting = false;
+  manualReading = null;
+  save();
+  renderBank();
+  nav.reveal("scan");
 };
 function selectSample(i) {
   if (!active() || progress !== null) return;
@@ -488,14 +587,47 @@ for (const letter of ["A", "B"])
     save();
     updatePlot();
   };
+function matchingPair() {
+  const { A, B } = marks();
+  return state.pairs.findIndex((p) => p.run === state.active &&
+    ((p.a === A && p.b === B) || (p.a === B && p.b === A)));
+}
 $("keep-pair").onclick = () => {
   const r = active(),
     k = marks();
-  if (!r || k.A == null || k.B == null || k.A === k.B) return;
-  state.pairs.push({ run: r.id, a: k.A, b: k.B, interval: "", note: "" });
+  if (!r || progress !== null || k.A == null || k.B == null || k.A === k.B || matchingPair() !== -1) return;
+  const editing = state.pairs[state.editPair];
+  const coordinates = { run: r.id, a: k.A, b: k.B, sample: position(), interval: "" };
+  if (editing?.run === r.id) Object.assign(editing, coordinates);
+  else state.pairs.push({ ...coordinates, note: "" });
+  state.editPair = null;
   save();
-  notify("Intervalo anotado en el cuaderno.");
+  updatePlot();
+  notify(editing ? "Marcas actualizadas. Recalcula el intervalo en el cuaderno." : "Intervalo anotado en el cuaderno.");
+  nav.reveal("view-pair");
 };
+$("view-pair").onclick = () => {
+  const i = matchingPair();
+  if (i !== -1) nav.go("cuaderno", "pair-" + i, { from: "sample" });
+};
+$("next-pair").onclick = () => {
+  state.editPair = null;
+  state.cursors[state.active] = {};
+  save();
+  updatePlot();
+  nav.reveal("sample");
+};
+function revisitPair(i) {
+  const pair = state.pairs[i];
+  state.active = pair.run;
+  if (state.compare === pair.run) state.compare = null;
+  state.editPair = i;
+  state.cursors[pair.run] = { A: pair.a, B: pair.b };
+  state.indices[pair.run] = pair.sample ?? pair.b;
+  inspecting = true;
+  fillRunSelectors();
+  nav.go("banco", "sample", { from: "pair-" + i });
+}
 function renderTable() {
   if (!$("sample-table").open) return;
   const rows = document.createDocumentFragment(),
@@ -506,6 +638,7 @@ function renderTable() {
         td = document.createElement("td"),
         b = document.createElement("button");
       b.textContent = String(i + 1);
+      b.id = "row-" + i;
       b.setAttribute("aria-label", "Inspeccionar muestra " + (i + 1));
       b.onclick = () => selectSample(i);
       td.append(b);
@@ -571,15 +704,17 @@ function renderCal() {
   $("cal-values").textContent = c
     ? c.values.map((v) => fmt(v)).join(" · ") + " pA"
     : "Esperando la primera serie.";
-  $("cal-feedback").textContent = c
-    ? "Serie con ajuste " +
-      fmt(c.correction) +
-      " pA. Promedio " +
-      fmt(averages(c.values), 2) +
-      " pA · dispersión muestral " +
-      fmt(spread(c.values), 2) +
-      " pA."
-    : "Ajusta el cero después de medir la entrada.";
+  $("cal-comparison").replaceChildren();
+  for (const [i, series] of state.series.slice(-2).entries()) {
+    const row = document.createElement("p");
+    const title = document.createElement("strong");
+    title.textContent = "Serie " + (Math.max(0, state.series.length - 2) + i + 1);
+    row.append(title, " · corrección " + fmt(series.correction) + " pA",
+      document.createElement("br"), "Promedio " + fmt(averages(series.values), 2) +
+      " pA · dispersión " + fmt(spread(series.values), 2) + " pA");
+    $("cal-comparison").append(row);
+  }
+  $("cal-feedback").textContent = c ? "Suma el promedio residual a la corrección usada en la última serie. Repite y compara ambos promedios con su dispersión." : "Toma la primera serie antes de ajustar la corrección.";
 }
 $("open-cal").onclick = () => {
   renderCal();
@@ -588,6 +723,7 @@ $("open-cal").onclick = () => {
 function commitCorrection() {
   const input = $("correction");
   if (!input.value || !input.reportValidity()) return false;
+  if (Number(input.value) !== state.correction) state.preparation = null;
   state.correction = Number(input.value);
   save();
   return true;
@@ -653,9 +789,10 @@ function renderNotes() {
     if (!r) return;
     const block = document.createElement("div");
     block.className = "pair-record";
+    block.id = "pair-" + i;
     const title = document.createElement("strong");
     title.append(
-      "Corrida " + r.id + " · ",
+      "Intervalo " + (i + 1) + " · Corrida " + r.id + " · ",
       LabMath.inline(String.raw`V_A = ${texNumber(r.voltage[p.a])}\,\mathrm V`),
       " · ",
       LabMath.inline(String.raw`V_B = ${texNumber(r.voltage[p.b])}\,\mathrm V`),
@@ -672,6 +809,7 @@ function renderNotes() {
         input = document.createElement("input");
       lab.textContent = label;
       input.className = "pair-note";
+      input.id = field + "-" + i;
       input.type = field === "interval" ? "number" : "text";
       if (field === "interval") {
         lab.append(LabMath.inline(String.raw`\Delta V=\lvert V_B-V_A\rvert`), " (V)");
@@ -682,14 +820,68 @@ function renderNotes() {
       input.oninput = () => {
         state.pairs[i][field] = input.value;
         save();
+        if (field === "interval") renderClosingEvidence();
       };
       lab.append(input);
       block.append(lab);
     }
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    const review = document.createElement("button");
+    review.className = "secondary";
+    review.textContent = "Revisar marcas en la curva";
+    review.onclick = () => revisitPair(i);
+    const next = document.createElement("button");
+    next.className = "text-btn";
+    next.textContent = "Ir a la interpretación";
+    next.onclick = () => nav.reveal("interpretation");
+    actions.append(review, next);
+    block.append(actions);
     list.append(block);
   });
+  renderClosingEvidence();
+}
+function renderClosingEvidence() {
+  $("closing-prediction").textContent = state.prediction || "Predicción pendiente.";
+  $("historical-outcome").hidden = !state.runs.length;
+  $("notebook-contrasts").hidden = !state.runs.length;
+  const intervals = state.pairs.map((p, i) => {
+    const r = state.runs.find((run) => run.id === p.run);
+    if (!r) return "";
+    const difference = p.interval === "" ? "diferencia pendiente" : "diferencia anotada " + p.interval + " V";
+    return "Intervalo " + (i + 1) + " · Corrida " + r.id + " · " +
+      fmt(r.voltage[p.a]) + " y " + fmt(r.voltage[p.b]) + " V · " + difference;
+  }).filter(Boolean);
+  const ref = referenceRun();
+  const runs = state.runs.map((r) => {
+    const clipped = r.saturated.filter(Boolean).length;
+    let purpose = "";
+    if (r === ref) purpose = "Referencia";
+    else if (ref && Object.keys(defaults).every((k) => r.settings[k] === ref.settings[k]) && r.correction === ref.correction)
+      purpose = "Repetición";
+    else if (r.settings.temperature === 35) purpose = "Horno frío";
+    else if (r.settings.end >= 55) purpose = "Voltaje alto";
+    return (purpose ? purpose + " · " : "") + describe(r) + (clipped ? " · " + clipped + " muestras en sobreescala" : "");
+  });
+  for (const [id, lines, empty] of [
+    ["closing-intervals", intervals, "Anota dos pares de mínimos vecinos para contrastar su separación."],
+    ["closing-runs", runs, "Adquiere una referencia y contrástala con el horno frío y el voltaje alto."],
+  ]) {
+    $(id).replaceChildren(...(lines.length ? lines : [empty]).map((line) => {
+      const li = document.createElement("li");
+      li.textContent = line;
+      return li;
+    }));
+  }
 }
 $("export-notes").onclick = () => {
+  const invalid = $("cuaderno").querySelector('input[type="number"]:invalid');
+  if (invalid) {
+    invalid.focus();
+    invalid.reportValidity();
+    notify("Revisa el valor numérico indicado antes de descargar el cuaderno.");
+    return;
+  }
   const lines = [
     "FRANCK–HERTZ · CUADERNO DE CAMPO",
     "",
@@ -726,11 +918,7 @@ $("export-notes").onclick = () => {
   state.runs.forEach((r) =>
     lines.push(
       describe(r) +
-        " · " +
-        fmt(r.settings.start) +
-        "–" +
-        fmt(r.settings.end) +
-        " V · cero " +
+        " · cero " +
         fmt(r.correction) +
         " pA · semilla " +
         r.seed,
@@ -757,6 +945,7 @@ $("export-notes").onclick = () => {
     "Energía estimada: " + (state.estimate || "—") + " eV",
     "Incertidumbre: " + (state.uncertainty || "—") + " eV",
     "",
+    $("conclusion").labels[0].textContent.trim(),
     state.conclusion,
   );
   download("cuaderno-franck-hertz.txt", lines.join("\r\n"), "text/plain;charset=utf-8");
@@ -776,6 +965,7 @@ async function loadGuide() {
     $("download-guide").href = URL.createObjectURL(file);
     document.head.append(doc.getElementById("guide-typography"));
     $("guide-body").replaceChildren(...doc.querySelector("main").children);
+    nav.guideReady();
   } catch {
     const a = document.createElement("a");
     a.href = "soporte.html";
@@ -791,5 +981,6 @@ fitControls();
 compactBench.addEventListener("change", fitControls);
 fillRunSelectors();
 renderBank();
-go(state.page, false);
+renderCal();
+const nav = createNavigation(state.page, showPage, manualStep);
 loadGuide();

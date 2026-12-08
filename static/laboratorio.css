@@ -553,6 +553,41 @@ i[data-icon] {
 .experiment-name {
   white-space: nowrap;
 }
+.procedure-band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  margin-bottom: 1.2rem;
+  padding: 1rem clamp(1rem, 2vw, 1.45rem);
+  background: #112429;
+  border: 1px solid #35594f;
+  border-inline-start: 3px solid var(--mint);
+  border-radius: 10px;
+}
+.procedure-band h2 { font-size: 1.12rem; }
+.procedure-band p { max-width: 62ch; margin-top: 0.25rem; }
+#config-state { grid-column: 1 / -1; margin-bottom: 0.8rem; }
+.curve-story, .evidence {
+  padding: 0.9rem 1.2rem;
+  background: #11252b;
+  overflow-wrap: anywhere;
+}
+.curve-story strong, .evidence h3 { color: var(--mint); font-size: 1rem; }
+.curve-story p, .evidence p { margin-block: 0.35rem; }
+.evidence { border-inline-start: 2px solid var(--mint); margin-block: 1rem; }
+.evidence h3:not(:first-child) { margin-top: 0.9rem; }
+.evidence ul { padding-inline-start: 1.25rem; margin-block: 0.3rem; }
+.evidence li + li { margin-top: 0.25rem; }
+.cursor-prompt { margin-bottom: 0.7rem; color: var(--ink); }
+#marks-line + .actions, .pair-record .actions, #contrast-actions { margin-top: 0.8rem; }
+.selects > label, .selects select { min-width: 0; }
+.selects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#cal-comparison { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0.5rem; }
+#cal-comparison p { border-inline-start: 2px solid var(--mint); padding-inline-start: 0.7rem; }
+.guide-return { position: sticky; top: 0.4rem; z-index: 1; margin-block: 0 0.8rem; }
+.guide-body li:focus { outline: 2px solid var(--mint); outline-offset: 3px; }
 .bench {
   display: grid;
   grid-template-columns: minmax(230px, 0.38fr) 1fr;
@@ -698,15 +733,6 @@ legend {
 }
 .control-body {
   padding-bottom: 0;
-}
-.bench-actions {
-  display: grid;
-  gap: 8px;
-  padding: 14px 20px 18px;
-  border-top: 1px solid var(--line);
-}
-.bench-actions .small {
-  margin: 2px 0 0;
 }
 .tube-panel {
   overflow: hidden;
@@ -961,8 +987,7 @@ input::placeholder {
   .bench {
     grid-template-columns: minmax(0, 1fr);
   }
-  .control-body,
-  .bench-actions {
+  .control-body {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px 22px;
@@ -970,31 +995,11 @@ input::placeholder {
   .control-body .field {
     margin-bottom: 0;
   }
-  .bench-actions .small {
-    grid-column: 1 / -1;
-  }
   #tube {
     height: clamp(205px, 28vw, 275px);
   }
 }
 @media (min-width: 741px) and (max-width: 1023px) {
-  .instrument-controls {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-  }
-  .controls[open] {
-    grid-column: 1 / -1;
-  }
-  .bench-actions {
-    align-self: center;
-    border-top: 0;
-    padding-block: 10px;
-  }
-  .controls[open] + .bench-actions {
-    grid-column: 1 / -1;
-    border-top: 1px solid var(--line);
-  }
   #chart {
     height: clamp(255px, 34vw, 340px);
   }
@@ -1160,14 +1165,6 @@ input::placeholder {
   .control-body {
     grid-template-columns: minmax(0, 1fr);
   }
-  .bench-actions {
-    padding: 12px 14px;
-    gap: 8px;
-  }
-  .bench-actions button {
-    padding-inline: 8px;
-    gap: 6px;
-  }
   .primary,
   .secondary,
   .text-btn,
@@ -1197,7 +1194,7 @@ input::placeholder {
   .field label {
     flex-wrap: wrap;
   }
-  .inspect .actions {
+  .inspect .actions:first-of-type {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1269,9 +1266,6 @@ input::placeholder {
   }
 }
 @media (max-width: 380px) {
-  .bench-actions i {
-    display: none;
-  }
   .brand {
     gap: 6px;
   }
