@@ -4,7 +4,11 @@
 
 El giro de la crónica aparece al señalar una caída en la propia curva. El estudiante decide dónde comienza, dónde termina y si supera las fluctuaciones de su equipo. La calibración digital, la comparación de corridas y las anotaciones con cursores pertenecen a la reconstrucción actual. [Conferencia de Franck](https://www.nobelprize.org/uploads/2018/06/franck-lecture.pdf) · [Reconstrucción histórica de la APS](https://meetings-archive.aps.org/apr/2013/t15/3)
 
-## Las seis escenas
+## Recorrido de acceso libre
+
+Desde **Recorrido** el estudiante puede saltar al problema de 1914, al modelo del tubo, a la predicción, al banco de medición, a la estimación de energía o al contraste de los límites. El modelo enlaza la aceleración eléctrica con la excitación del átomo y la selección en el colector. El cuaderno acompaña al estudiante durante la visita. Puede consultar el modelo y volver a la muestra y a los cursores que estaba usando. Cerrar, recargar o confirmar **Reiniciar práctica** devuelve el laboratorio a su estado inicial.
+
+## Secuencia experimental sugerida
 
 | Escena y pregunta | Operación | Evidencia que lleva a la siguiente decisión |
 | --- | --- | --- |

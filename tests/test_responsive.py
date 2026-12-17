@@ -32,6 +32,77 @@ class TestResponsiveLaboratory(unittest.TestCase):
         frame.locator("#inicio h1").wait_for()
         return page, frame
 
+    def test_reset_cancels_run_and_restores_the_start(self):
+        from playwright.sync_api import expect
+
+        page, frame = self.open_view(1280, 800)
+        field = frame.locator
+        button = lambda name: frame.get_by_role("button", name=name, exact=True)
+        page.emulate_media(reduced_motion="no-preference")
+        button("Comenzar el recorrido").click()
+        expect(field("#recorrido")).to_be_in_viewport()
+        button("Cómo funciona el tubo").click()
+        expect(field("#model-title")).to_be_in_viewport()
+        button("Pasar a la predicción").click()
+        field("#prediction").fill("Hipótesis de prueba")
+        field("#after-prediction").click()
+        field("#scan").click()
+        expect(field("#run-label")).to_have_text("Corrida A")
+        expect(field("#scan")).to_be_enabled()
+        field("#sample").fill("30")
+        field("#mark-a").click()
+        field("#bank-model").click()
+        field("[data-model-return]").click()
+        expect(field("#sample")).to_have_value("30")
+        expect(field("#marks-line")).to_contain_text("6 V")
+        button("Reiniciar práctica").click()
+        button("Cancelar").click()
+        expect(field("#run-label")).to_have_text("Corrida A")
+        field("#scan").click()
+        expect(field("#scan")).to_be_disabled()
+        button("Reiniciar práctica").click()
+        button("Borrar y empezar de nuevo").click()
+        expect(field("#inicio")).to_be_visible()
+        expect(field("#prediction")).to_have_value("")
+        expect(field("#route-evidence")).to_contain_text("0 corridas")
+        button("Simulador").click()
+        expect(field("#csv")).to_be_disabled()
+        field("#scan").click()
+        expect(field("#run-label")).to_have_text("Corrida A")
+        expect(field("#active-run option")).to_have_count(1)
+
+    def test_restore_after_browser_exit_starts_empty(self):
+        from playwright.sync_api import expect
+
+        # Close the whole browser, then reopen its previous tabs using the same profile.
+        options = dict(channel=os.getenv("FH_BROWSER_CHANNEL"), args=["--restore-last-session"])
+        with TemporaryDirectory() as profile:
+            old = self.playwright.chromium.launch_persistent_context(profile, **options)
+            try:
+                page = old.pages[0]
+                page.goto(APP_URL)
+                frame = page.frame_locator('iframe[title*="franck_hertz"]')
+                frame.locator("#prediction").fill("Ensayo anterior")
+                frame.locator("#after-prediction").click()
+                frame.locator("#scan").click()
+                expect(frame.locator("#run-label")).to_have_text("Corrida A")
+                frame.get_by_role("button", name="Cuaderno", exact=True).click()
+                frame.locator("#conclusion").fill("Conclusión anterior")
+            finally:
+                old.close()
+            reopened = self.playwright.chromium.launch_persistent_context(profile, **options)
+            try:
+                restored = next(page for page in reopened.pages if page.url.startswith(APP_URL))
+                frame = restored.frame_locator('iframe[title*="franck_hertz"]')
+                expect(frame.locator("#inicio")).to_be_visible()
+                expect(frame.locator("#prediction")).to_have_value("")
+                expect(frame.locator("#route-evidence")).to_contain_text("0 corridas")
+                frame.get_by_role("button", name="Cuaderno", exact=True).click()
+                expect(frame.locator("#conclusion")).to_have_value("")
+                expect(frame.locator("#closing-runs")).not_to_contain_text("Corrida A")
+            finally:
+                reopened.close()
+
     def test_desktop_wheel_and_keyboard_reach_footer(self):
         from playwright.sync_api import expect
 
@@ -121,7 +192,7 @@ class TestResponsiveLaboratory(unittest.TestCase):
         field("#correction").fill("2.7")
         button("Ayuda con el cero").tap()
         expect(field("#help-zero")).to_be_focused()
-        field("[data-return]").first.tap()
+        field("#guia [data-return]").first.tap()
         expect(field("#correction")).to_be_focused()
         expect(field("#correction")).to_have_value("2.7")
         field("#zero").tap()
@@ -145,7 +216,9 @@ class TestResponsiveLaboratory(unittest.TestCase):
         field("#view-pair").tap()
         expect(field("#pair-1")).to_be_focused()
         expect(field(".pair-record")).to_have_count(2)
-        field("#interval-1").fill("4.8")
+        expect(field("#estimate")).to_be_disabled()
+        expect(field("#uncertainty")).to_be_disabled()
+        field("#interval-1").select_option("4.8")
         field("#note-1").fill("Valle ancho")
         field("#pair-0 button").first.tap()
         expect(field("#sample")).to_have_value("59")
@@ -158,39 +231,43 @@ class TestResponsiveLaboratory(unittest.TestCase):
         expect(field("#sample")).to_have_value("58")
         page.go_forward()
         expect(field("#help-measure")).to_be_focused()
-        field("[data-return]").first.tap()
+        field("#guia [data-return]").first.tap()
         field("#mark-b").tap()
         button("Actualizar intervalo").tap()
         field("#view-pair").tap()
         expect(field("#pair-0")).to_be_focused()
         expect(field(".pair-record")).to_have_count(2)
-        field("#interval-0").fill("4.8")
+        field("#interval-0").select_option("4.8")
         field("#edit-prediction").tap()
         field("#prediction").fill("Mi hipótesis inicial era crecimiento continuo.")
         field("#after-prediction").tap()
         expect(field("#edit-prediction")).to_be_focused()
         expect(field("#closing-prediction")).to_contain_text("crecimiento continuo")
         expect(field("#closing-intervals li")).to_have_count(2)
-        field("#estimate").fill("4.8")
-        field("#uncertainty").fill("-0.2")
+        field("#estimate").select_option(label="4,8 eV · media de 2 intervalos · corrida A")
+        field("#uncertainty").select_option("half")
+        field("#interval-1").select_option("omitido")
+        expect(field("#estimate")).to_have_value("")
+        expect(field("#uncertainty")).to_be_disabled()
+        field("#estimate").select_option(label="4,8 eV · intervalo 1 · corrida A")
+        field("#uncertainty").select_option(label="0,2 eV · ±½ paso por mínimo")
         downloads = []
         page.on("download", lambda item: downloads.append(item))
-        field("#export-notes").tap()
-        expect(field("#uncertainty")).to_be_focused()
-        field("#uncertainty").fill("0.2")
         field("#conclusion").fill("Los intervalos son compatibles con mi incertidumbre.")
         button("Guía y modelo").tap()
-        field("[data-return]").first.tap()
+        field("#guia [data-return]").first.tap()
         expect(field("#conclusion")).to_be_focused()
         with page.expect_download() as event:
             field("#export-notes").tap()
         content = Path(event.value.path()).read_text(encoding="utf-8")
         self.assertEqual(len(downloads), 1)
-        for item in ("crecimiento continuo", "Valle ancho", "0.2 eV", "compatibles"):
+        for item in ("crecimiento continuo", "Valle ancho", "tramo excluido", "0,2 eV · ±½ paso", "compatibles"):
             self.assertIn(item, content)
         page.reload()
-        expect(field("#conclusion")).to_have_value("Los intervalos son compatibles con mi incertidumbre.")
-        expect(field(".pair-record")).to_have_count(2)
+        expect(field("#inicio")).to_be_visible()
+        button("Cuaderno").tap()
+        expect(field("#conclusion")).to_have_value("")
+        expect(field(".pair-record")).to_have_count(0)
 
     def test_chronicle_from_prediction_to_historical_comparison(self):
         from playwright.sync_api import expect
@@ -243,7 +320,7 @@ class TestResponsiveLaboratory(unittest.TestCase):
                 activate(field("#path-summary"))
                 field("#phase").fill("68")
                 expect(field("#phase-out")).to_have_text("68 %")
-                activate(field("[data-return]").first)
+                activate(field("#guia [data-return]").first)
                 expect(field("#sample")).to_have_value("34")
                 activate(field("#mark-a"))
                 for b in ("59", "83"):
@@ -255,10 +332,10 @@ class TestResponsiveLaboratory(unittest.TestCase):
                         expect(field("#marks-line")).to_contain_text("Cursor A · 11,8 V")
                 activate(field("#story-action"))
                 for i, difference in enumerate(("5", "4.8")):
-                    field("#interval-" + str(i)).fill(difference)
-                field("#estimate").fill("4.9")
-                field("#uncertainty").fill("0.2")
-                expect(field("#compare-history")).to_be_disabled()
+                    field("#interval-" + str(i)).select_option(difference)
+                field("#estimate").select_option(label="4,9 eV · media de 2 intervalos · corrida A")
+                field("#uncertainty").select_option(label="0,1 eV · ±½ paso por mínimo")
+                expect(field("#compare-history")).to_be_enabled()
                 activate(field("#notebook-contrasts"))
                 for mode, run in (("repeat", "B"), ("cold", "C"), ("high", "D")):
                     expect(field("#story-action")).to_have_attribute("data-action", mode)
@@ -274,7 +351,8 @@ class TestResponsiveLaboratory(unittest.TestCase):
                 with page.expect_download() as event:
                     activate(field("#export-notes"))
                 report = Path(event.value.path()).read_text(encoding="utf-8")
-                for evidence in ("Punto manual: 4 V", "La corriente cayó", "ΔV anotado 4.8", "tramo alto de D"):
+                for evidence in ("Punto manual: 4 V", "La corriente cayó", "ΔV anotado 4,8",
+                                 "4,9 eV · media de 2 intervalos", "0,1 eV · ±½ paso", "tramo alto de D"):
                     self.assertIn(evidence, report)
                 page.close()
 
@@ -307,7 +385,8 @@ class TestResponsiveLaboratory(unittest.TestCase):
         expect(field("#closing-runs li")).to_have_count(2)
         expect(field("#historical-outcome")).to_be_hidden()
         page.reload()
-        expect(field("#closing-observations")).to_contain_text("Entre 10 y 20 V")
+        expect(field("#inicio")).to_be_visible()
+        expect(field("#prediction")).to_have_value("")
 
     def test_reference_and_contrasts_share_conditions_with_exports(self):
         from playwright.sync_api import expect

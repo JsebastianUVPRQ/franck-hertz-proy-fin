@@ -8,12 +8,13 @@ export function createNavigation(initialPage, showPage, manualStep) {
     if (window.parent.location.origin === location.origin) host = window.parent;
   } catch { /* A separately hosted component uses its own frame history. */ }
 
+  const visit = Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
   function readRoute() {
     const slug = host.location.hash.slice(1);
     const page = Object.keys(pages).find((key) => pages[key] === slug);
     const saved = host.history.state?.franckHertz;
-    if (page && saved?.page === page) return saved;
-    return { page: page || initialPage };
+    if (page && saved?.visit === visit && saved.page === page) return saved;
+    return { page: initialPage };
   }
   let route = readRoute();
   const controls = {};
@@ -23,7 +24,7 @@ export function createNavigation(initialPage, showPage, manualStep) {
   });
 
   function write(method) {
-    host.history[method]({ ...host.history.state, franckHertz: route }, "", "#" + pages[route.page]);
+    host.history[method]({ ...host.history.state, franckHertz: { ...route, visit } }, "", "#" + pages[route.page]);
   }
   function reveal(id) {
     const el = id && byId(id);
@@ -43,6 +44,7 @@ export function createNavigation(initialPage, showPage, manualStep) {
     document.querySelectorAll("[data-return]").forEach((button) => {
       button.textContent = returnLabel[route.returnPage] || "Volver al simulador";
     });
+    byId("modelo").querySelector("[data-model-return]").hidden = route.returnPage !== "banco";
     if (route.dialog && !byId("cal-dialog").open) byId("cal-dialog").showModal();
     if (reveal(route.anchor)) return;
     main.focus({ preventScroll: true });
@@ -85,6 +87,7 @@ export function createNavigation(initialPage, showPage, manualStep) {
       const [topic, control] = manualStep(controls.banco, el.dataset.manual);
       return go("guia", "help-" + topic, { from: control });
     }
+    if (el.dataset.anchor) return go(id, el.dataset.anchor);
     if (id === route.page) {
       route.anchor = null;
       route.scroll = 0;
@@ -103,5 +106,9 @@ export function createNavigation(initialPage, showPage, manualStep) {
   window.addEventListener("pagehide", () => host.removeEventListener("popstate", onPop), { once: true });
   write("replaceState");
   display();
-  return { go, reveal, guideReady() { if (route.page === "guia") reveal(route.anchor); } };
+  return { go, reveal, restart() {
+    route = { page: initialPage };
+    write("replaceState");
+    host.location.reload();
+  }, guideReady() { if (route.page === "guia") reveal(route.anchor); } };
 }

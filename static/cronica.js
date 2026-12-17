@@ -1,4 +1,4 @@
-// El avance se deduce de medidas persistidas para que sobreviva a la navegación y a la recarga.
+// Las sugerencias se deducen de la evidencia registrada durante la práctica.
 const fmt = (n) => Number(n).toLocaleString("es", { maximumFractionDigits: 2 });
 export function pointLabel(p) {
   return fmt(p.voltage) + " V → " + fmt(p.current) + " pA";
@@ -32,7 +32,7 @@ export function investigation(state, run, reference, defaults) {
     if (measured && state.drops[reference.id]?.end != null) {
       const entered = (v) => v !== "" && Number.isFinite(Number(v)) && Number(v) >= 0;
       if (!adjacentIntervals(state.pairs.filter((p) => entered(p.interval)), reference.id) ||
-          !entered(state.estimate) || !entered(state.uncertainty))
+          !state.estimate || !state.uncertainty)
         return scene(5, "¿Son compatibles tus dos intervalos?", "Anota sus diferencias de voltaje en el cuaderno, estima la energía y justifica la incertidumbre con el paso, el ancho de cada valle y la dispersión.", "intervals", "Interpretar mis intervalos", "brake");
       const matches = (r, settings) => r.correction === reference.correction &&
         Object.keys(settings).every((k) => r.settings[k] === settings[k]);
@@ -65,9 +65,9 @@ export function investigation(state, run, reference, defaults) {
     return scene(5, "¿Fue una caída aislada o vuelve a ocurrir?", "Busca tres valles consecutivos. Marca el primero y el segundo, guarda el intervalo y usa el valle compartido para medir el siguiente.", "measure", "Medir la separación", "brake");
   }
   const baseline = state.series[0];
-  const verified = baseline && state.series.slice(1).some((series) =>
+  const repeatedZero = baseline && state.series.slice(1).some((series) =>
     series.correction !== baseline.correction || Math.abs(baseline.values.reduce((sum,v) => sum + v, 0) / baseline.values.length) < 0.05);
-  if (!verified)
+  if (!repeatedZero)
     return scene(2, "Antes de confiar en una caída", "Desconecta el colector. Por esa entrada deberían circular cero picoamperios. ¿Qué marca tu instrumento? Mide doce veces, corrige el promedio residual y verifica el ajuste.", "open-cal", "", "meter");
   const pts = compatiblePoints(state.points, state.settings, state.correction);
   const last = pts.at(-1), first = last && pts.find((p) => p.voltage !== last.voltage);

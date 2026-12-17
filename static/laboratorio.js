@@ -9,7 +9,9 @@ const fmt = (value, digits = 1) =>
   Number(value).toLocaleString("es", { maximumFractionDigits: digits });
 const texNumber = (value, digits = 1) => fmt(value, digits).replace(",", "{,}");
 const defaults = { temperature: 175, brake: 1.6, start: 0, end: 30, step: 0.2 };
-const key = "franck-hertz.lab.v1:" + location.pathname;
+// Discard notebooks left by versions that wrote to browser storage.
+try { sessionStorage.removeItem("franck-hertz.lab.v1:" + location.pathname); }
+catch { /* The current practice works without storage access. */ }
 const iconPaths = {
   atom: '<ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
   orbit:
@@ -33,7 +35,7 @@ for (const el of document.querySelectorAll("[data-icon]")) {
     iconPaths[el.dataset.icon] +
     "</svg>";
 }
-const fresh = {
+const state = {
   runs: [],
   series: [],
   pairs: [],
@@ -58,21 +60,13 @@ const fresh = {
   preparation: null,
   referenceId: null,
 };
-let state = fresh;
-try {
-  const saved = sessionStorage.getItem(key);
-  if (saved) state = { ...fresh, ...JSON.parse(saved) };
-} catch {
-  /* A restricted browser can still run the lab in memory. */
-}
 let pending = null,
   lastReply = null,
   ready = false,
   progress = null,
   replayFrame,
   toastTimer,
-  waitTimer,
-  saveWarning = false;
+  waitTimer;
 let inspecting = !!state.active;
 let manualReading = null;
 const tube = createTube($("tube"), {
@@ -98,16 +92,6 @@ function notify(message) {
   $("status").hidden = false;
   toastTimer = setTimeout(() => ($("status").hidden = true), 4600);
 }
-function save() {
-  try {
-    sessionStorage.setItem(key, JSON.stringify(state));
-  } catch {
-    if (!saveWarning) {
-      saveWarning = true;
-      notify("El almacenamiento de la pestaña está lleno. Descarga las corridas y el cuaderno.");
-    }
-  }
-}
 function nextLabel(n) {
   let label = "";
   for (let i = n + 1; i > 0; i = Math.floor((i - 1) / 26))
@@ -121,7 +105,12 @@ function showPage(target) {
     else b.removeAttribute("aria-current");
   }
   state.page = target;
-  save();
+  if (target === "inicio") {
+    const evidence = [state.prediction.trim() ? "predicción anotada" : "predicción pendiente",
+      state.series.length + " series de cero", state.runs.length + " corridas",
+      state.pairs.length + " intervalos", state.conclusion.trim() ? "conclusión anotada" : "conclusión pendiente"];
+    $("route-evidence").textContent = "En tu cuaderno · " + evidence.join(" · ");
+  }
   if (target === "cuaderno") renderNotes();
   if (target === "banco") {
     renderBank();
@@ -211,14 +200,12 @@ window.addEventListener("message", (event) => {
       state.indices[run.id] = 0;
       inspecting = true;
       fillRunSelectors();
-      save();
       animateRun(run);
       notify("Corrida " + run.id + " adquirida.");
     } else if (reply.point) {
       manualReading = reply.point;
       state.points.push(manualReading);
       inspecting = false;
-      save();
       renderBank();
       if (state.page === "cuaderno") renderNotes();
       notify("Lectura puntual guardada en el cuaderno.");
@@ -227,7 +214,6 @@ window.addEventListener("message", (event) => {
       renderCal();
       renderBank();
       if (state.page === "cuaderno") renderNotes();
-      save();
     }
   }
   busy();
@@ -242,6 +228,7 @@ function animateRun(run) {
     renderBank();
     return;
   }
+  progress = 1;
   const start = performance.now();
   function advance(now) {
     if (active() !== run || state.page !== "banco") {
@@ -256,7 +243,6 @@ function animateRun(run) {
     state.indices[run.id] = progress - 1;
     if (progress === run.voltage.length) {
       progress = null;
-      save();
     }
     updatePlot();
     busy();
@@ -294,13 +280,11 @@ $("active-run").addEventListener("change", (e) => {
   state.editPair = null;
   if (state.compare === state.active) state.compare = null;
   inspecting = true;
-  save();
   fillRunSelectors();
   renderBank();
 });
 $("compare-run").addEventListener("change", (e) => {
   state.compare = e.target.value || null;
-  save();
   updatePlot();
 });
 function describe(run) {
@@ -334,6 +318,7 @@ function updatePlot() {
   $("drop-next").hidden = state.drops[r?.id]?.end == null;
   $("drop-end").disabled = state.drops[r?.id]?.start == null || progress !== null;
   $("drop-start").disabled = progress !== null;
+  for (const id of ["sample", "mark-a", "mark-b"]) $(id).disabled = !r || progress !== null;
   $("run-label").textContent = r ? "Corrida " + r.id : "Sin corrida";
   $("plot-legend").textContent = r
     ? "Azul continuo · " +
@@ -381,7 +366,7 @@ function updatePlot() {
   $("next-pair").hidden = existing === -1 && !editing;
   $("go-contrasts").hidden = state.pairs.length < 2;
   $("cursor-prompt").textContent = editing
-    ? "Revisa los cursores y actualiza este intervalo. Si cambias las marcas, vuelve a calcular la diferencia."
+    ? "Revisa los cursores y actualiza este intervalo. Si cambias las marcas, revisa la nueva separación en el cuaderno."
     : k.A == null ? "Marca con A el fondo de un valle y con B el del siguiente."
     : k.B == null ? "Ahora mueve el cursor al fondo del valle vecino y marca B."
     : existing === -1 ? "Compara las dos lecturas y anota el intervalo si los valles son vecinos."
@@ -485,7 +470,7 @@ function renderProcedure() {
   const run = active();
   const ref = referenceRun();
   const scene = investigation(state, run, ref, defaults);
-  $("scene-number").textContent = "Escena " + scene.number + " de 6";
+  $("scene-number").textContent = "Siguiente paso sugerido";
   $("procedure-title").textContent = scene.title;
   $("procedure-hint").textContent = scene.hint;
   const custom = !["open-cal", "scan", "show-curve"].includes(scene.action);
@@ -508,7 +493,7 @@ function renderProcedure() {
   });
   document.querySelectorAll("[data-panel]").forEach((el) => { el.hidden = el.dataset.panel !== state.part; });
   $("part-explanation").textContent = {
-    oven: "El horno fija la temperatura del vapor de mercurio. Cambia la densidad de átomos con los que puede chocar un electrón.",
+    oven: "El horno fija la temperatura del vapor de mercurio. Con T en kelvin, n = P/(k_B T), donde P es la presión de vapor. Al enfriar disminuye la densidad y crece el recorrido libre medio λ = 1/(nσ). Predice cómo cambiará el contraste de los valles.",
     accelerator: "La fuente acelera electrones desde el cátodo hasta la rejilla. Elige un voltaje para medir un punto o ajusta los extremos del barrido.",
     brake: "Entre la rejilla y el colector el campo frena a los electrones. Tras perder energía cerca de la rejilla, algunos ya no superan esa barrera y la corriente disminuye.",
     meter: "El colector recoge los electrones que superan el frenado. El picoamperímetro mide la carga que llega por unidad de tiempo."
@@ -516,8 +501,7 @@ function renderProcedure() {
   $("curve-story").hidden = !run;
   $("back-to-sample").hidden = !run;
   $("curve-prediction").textContent = state.prediction || "Todavía puedes escribir tu predicción en Exploración.";
-  for (const button of $("contrast-actions").querySelectorAll("button"))
-    button.hidden = button.dataset.prepare === "reference" ? !!ref : !ref;
+  $("contrast-actions").querySelector('[data-prepare="reference"]').hidden = !!ref;
 }
 function renderBank() {
   const { temperature, brake, start, end } = state.settings;
@@ -551,7 +535,6 @@ for (const name of Object.keys(defaults)) {
     state.settings[name] = Number(el.value);
     inspecting = false;
     manualReading = null;
-    save();
     renderBank();
   });
 }
@@ -560,7 +543,6 @@ $("probe-voltage").oninput = (e) => {
   state.probeVoltage = Number(e.target.value);
   inspecting = false;
   manualReading = null;
-  save();
   renderBank();
 };
 $("probe").onclick = () =>
@@ -601,7 +583,6 @@ $("show-curve").onclick = () => {
 function selectPart(part, scroll = true) {
   state.part = part;
   $("controls").open = true;
-  save();
   renderProcedure();
   if (scroll) {
     const button = $("part-" + part);
@@ -651,16 +632,14 @@ $("contrast-actions").onclick = (event) => {
 };
 function prepare(mode) {
   const ref = referenceRun();
-  if (mode !== "reference" && !ref) return;
   state.settings = { ...defaults };
-  if (ref && mode === "cold") state.settings.temperature = 35;
-  if (ref && mode === "high") state.settings.end = 55;
+  if (mode === "cold") state.settings.temperature = 35;
+  if (mode === "high") state.settings.end = 55;
   if (ref && mode !== "reference") state.correction = ref.correction;
   state.preparation = mode;
   for (const name of Object.keys(defaults)) $(name).value = state.settings[name];
   inspecting = false;
   manualReading = null;
-  save();
   renderBank();
   nav.reveal("scan");
 }
@@ -668,7 +647,6 @@ function selectSample(i) {
   if (!active() || progress !== null) return;
   state.indices[state.active] = Number(i);
   inspecting = true;
-  save();
   updatePlot();
 }
 $("sample").oninput = (e) => selectSample(e.target.value);
@@ -676,7 +654,6 @@ for (const letter of ["A", "B"])
   $("mark-" + letter.toLowerCase()).onclick = () => {
     if (!active() || progress !== null) return;
     state.cursors[state.active] = { ...marks(), [letter]: position() };
-    save();
     updatePlot();
   };
 function dropDescription(r) {
@@ -690,7 +667,6 @@ function dropDescription(r) {
 $("drop-start").onclick = () => {
   if (!active() || progress !== null) return;
   state.drops[state.active] = {start: position()};
-  save();
   renderBank();
   nav.reveal("sample");
 };
@@ -702,7 +678,6 @@ $("drop-end").onclick = () => {
     return;
   }
   d.end = end;
-  save();
   renderBank();
   nav.reveal("drop-readout");
 };
@@ -711,7 +686,6 @@ $("save-valley").onclick = () => {
   const note = $("valley-note");
   if (!note.value.trim()) { note.value = ""; note.reportValidity(); return; }
   state.valleyNotes[state.active] = note.value.trim();
-  save();
   renderBank();
   notify("Observación guardada en la corrida " + state.active + ".");
   nav.reveal("procedure-title");
@@ -727,12 +701,14 @@ $("keep-pair").onclick = () => {
   if (!r || progress !== null || k.A == null || k.B == null || k.A === k.B || matchingPair() !== -1) return;
   const editing = state.pairs[state.editPair];
   const coordinates = { run: r.id, a: k.A, b: k.B, sample: position(), interval: "" };
-  if (editing?.run === r.id) Object.assign(editing, coordinates);
+  if (editing?.run === r.id) {
+    Object.assign(editing, coordinates);
+    renderEstimateChoices();
+  }
   else state.pairs.push({ ...coordinates, note: "" });
   state.editPair = null;
-  save();
   renderBank();
-  notify(editing ? "Marcas actualizadas. Recalcula el intervalo en el cuaderno." : "Intervalo anotado en el cuaderno.");
+  notify(editing ? "Marcas actualizadas. Revisa la nueva separación en el cuaderno." : "Intervalo anotado en el cuaderno.");
   nav.reveal("view-pair");
 };
 $("view-pair").onclick = () => {
@@ -742,7 +718,6 @@ $("view-pair").onclick = () => {
 $("next-pair").onclick = () => {
   state.editPair = null;
   state.cursors[state.active] = { A: Math.max(marks().A, marks().B) };
-  save();
   updatePlot();
   nav.reveal("sample");
 };
@@ -844,6 +819,13 @@ function renderCal() {
     $("cal-comparison").append(row);
   }
   $("cal-feedback").textContent = state.series.length >= 2 ? "Compara los dos promedios y sus dispersiones. Al conectar el colector también verás fluctuaciones. ¿Qué cambio considerarías suficientemente grande para investigarlo?" : c ? "Suma el promedio residual a la corrección usada en la última serie. Repite y compara ambos promedios con su dispersión." : "Toma la primera serie antes de ajustar la corrección.";
+  if (c) {
+    const u = spread(c.values) / Math.sqrt(c.values.length);
+    $("cal-feedback").textContent += " La incertidumbre estadística de esta media es s/√N = " +
+      fmt(u, 2) + " pA. " + (Math.abs(averages(c.values)) > 2 * u
+        ? "El promedio residual supera dos incertidumbres de la media. Revisa la corrección."
+        : "El cero queda a menos de dos incertidumbres de la media de esta serie.");
+  }
 }
 $("meter-cal").onclick = () => $("open-cal").click();
 $("open-cal").onclick = () => {
@@ -856,7 +838,6 @@ function commitCorrection() {
   if (!input.value || !input.reportValidity()) return false;
   if (Number(input.value) !== state.correction) state.preparation = null;
   state.correction = Number(input.value);
-  save();
   return true;
 }
 $("zero").onclick = () => {
@@ -872,17 +853,69 @@ $("finish-cal").onclick = () => {
 $("close-cal").onclick = () => $("cal-dialog").close();
 $("cal-dialog").addEventListener("close", renderBank);
 
-for (const id of ["prediction", "estimate", "uncertainty", "conclusion"]) {
+for (const id of ["prediction", "conclusion"]) {
   $(id).value = state[id];
   $(id).addEventListener("input", () => {
     state[id] = $(id).value;
     if (id === "conclusion") {
-      if (!state.conclusion.trim()) state.historyRead = false;
       renderClosingEvidence();
     }
-    save();
   });
 }
+function estimateChoices() {
+  const choices = [];
+  for (const run of state.runs) {
+    const intervals = [];
+    state.pairs.forEach((pair, index) => {
+      if (pair.run !== run.id || !pair.interval || pair.interval === "omitido") return;
+      intervals.push({ pair, index });
+    });
+    function addEstimate(entries, source) {
+      const weights = new Map();
+      let sum = 0;
+      for (const { pair } of entries) {
+        const low = Math.min(pair.a, pair.b), high = Math.max(pair.a, pair.b);
+        weights.set(low, (weights.get(low) || 0) - 1);
+        weights.set(high, (weights.get(high) || 0) + 1);
+        sum += Number(pair.interval);
+      }
+      // Shared minima cancel in the mean of consecutive spacings.
+      const sensitivity = Array.from(weights.values()).reduce((s, w) => s + Math.abs(w), 0) / entries.length;
+      const key = run.id + ":" + entries.map(({ pair }) => pair.a + "-" + pair.b).join(",");
+      choices.push({ key, label: fmt(sum / entries.length, 3) + " eV · " + source + " · corrida " + run.id,
+        stepBound: sensitivity * run.settings.step });
+    }
+    for (const entry of intervals) addEstimate([entry], "intervalo " + (entry.index + 1));
+    if (intervals.length > 1) addEstimate(intervals, "media de " + intervals.length + " intervalos");
+  }
+  return choices;
+}
+function renderEstimateChoices() {
+  const choices = estimateChoices();
+  const energy = $("estimate"), uncertainty = $("uncertainty");
+  energy.replaceChildren();
+  addOption(energy, "", choices.length ? "Elige tus datos" : "Registra una separación entre valles");
+  for (const choice of choices) addOption(energy, choice.key, choice.label);
+  energy.disabled = !choices.length;
+  const selected = choices.find((c) => c.key === state.estimate);
+  if (!selected) state.estimate = state.uncertainty = "";
+  energy.value = state.estimate;
+  uncertainty.replaceChildren();
+  uncertainty.disabled = !selected;
+  addOption(uncertainty, "", selected ? "Elige una cota para tu estimación" : "Elige primero una energía");
+  if (selected) {
+    addOption(uncertainty, "half", fmt(selected.stepBound / 2, 3) + " eV · ±½ paso por mínimo");
+    addOption(uncertainty, "full", fmt(selected.stepBound, 3) + " eV · ±1 paso por mínimo");
+  }
+  uncertainty.value = state.uncertainty;
+}
+$("estimate").onchange = (event) => {
+  state.estimate = event.target.value;
+  state.uncertainty = "";
+  renderEstimateChoices();
+};
+$("uncertainty").onchange = (event) => { state.uncertainty = event.target.value; };
+
 function renderNotes() {
   $("saved-pred").textContent = state.prediction || "Aún puedes registrar tu hipótesis inicial.";
   const log = $("cal-log");
@@ -940,30 +973,28 @@ function renderNotes() {
     conditions.textContent =
       describe(r) + (r.saturated[p.a] || r.saturated[p.b] ? " · Marca en sobreescala" : "");
     block.append(title, conditions);
-    for (const [field, label] of [
-      ["interval", "Tu diferencia "],
-      ["note", "Validez del tramo y observaciones"],
-    ]) {
-      const lab = document.createElement("label"),
-        input = document.createElement("input");
-      lab.textContent = label;
-      input.className = "pair-note";
-      input.id = field + "-" + i;
-      input.type = field === "interval" ? "number" : "text";
-      if (field === "interval") {
-        lab.append(LabMath.inline(String.raw`\Delta V=\lvert V_B-V_A\rvert`), " (V)");
-        input.step = "any";
-        input.min = "0";
-      }
-      input.value = p[field];
-      input.oninput = () => {
-        state.pairs[i][field] = input.value;
-        save();
-        if (field === "interval") renderClosingEvidence();
-      };
-      lab.append(input);
-      block.append(lab);
-    }
+    const intervalLabel = document.createElement("label"), interval = document.createElement("select");
+    interval.id = "interval-" + i;
+    const a = r.voltage[p.a], b = r.voltage[p.b];
+    const difference = Number(Math.abs(b - a).toFixed(6));
+    addOption(interval, "", "Elige cómo usar estas marcas");
+    addOption(interval, String(difference), fmt(difference, 3) + " V · entre " + fmt(a) + " y " + fmt(b) + " V");
+    addOption(interval, "omitido", "Excluir este tramo de la estimación");
+    interval.value = p.interval;
+    interval.onchange = () => {
+      p.interval = interval.value;
+      renderEstimateChoices();
+      renderClosingEvidence();
+    };
+    intervalLabel.append("Separación entre los valles (V)", interval);
+    const noteLabel = document.createElement("label"), note = document.createElement("input");
+    note.id = "note-" + i;
+    note.type = "text";
+    note.className = "pair-note";
+    note.value = p.note;
+    note.oninput = () => { p.note = note.value; };
+    noteLabel.append("Validez del tramo y observaciones", note);
+    block.append(intervalLabel, noteLabel);
     const actions = document.createElement("div");
     actions.className = "actions";
     const review = document.createElement("button");
@@ -978,22 +1009,23 @@ function renderNotes() {
     block.append(actions);
     list.append(block);
   });
+  renderEstimateChoices();
   renderClosingEvidence();
+}
+function describeInterval(pair) {
+  if (pair.interval === "omitido") return "tramo excluido de la estimación";
+  return pair.interval ? "ΔV anotado " + fmt(Number(pair.interval), 3) + " V" : "diferencia pendiente";
 }
 function renderClosingEvidence() {
   $("closing-prediction").textContent = state.prediction || "Predicción pendiente.";
-  const guideEpilogue = $("guide-epilogue");
-  if (guideEpilogue) guideEpilogue.hidden = !state.historyRead || !state.conclusion.trim();
-  $("compare-history").disabled = !state.conclusion.trim();
-  $("historical-outcome").hidden = !state.historyRead || !state.conclusion.trim();
+  $("historical-outcome").hidden = !state.historyRead;
   $("compare-history").setAttribute("aria-expanded", String(!$("historical-outcome").hidden));
-  $("notebook-contrasts").hidden = !state.runs.length;
+  $("notebook-contrasts").hidden = false;
   const intervals = state.pairs.map((p, i) => {
     const r = state.runs.find((run) => run.id === p.run);
     if (!r) return "";
-    const difference = p.interval === "" ? "diferencia pendiente" : "diferencia anotada " + p.interval + " V";
     return "Intervalo " + (i + 1) + " · Corrida " + r.id + " · " +
-      fmt(r.voltage[p.a]) + " y " + fmt(r.voltage[p.b]) + " V · " + difference;
+      fmt(r.voltage[p.a]) + " y " + fmt(r.voltage[p.b]) + " V · " + describeInterval(p);
   }).filter(Boolean);
   const ref = referenceRun();
   const runs = state.runs.map((r) => {
@@ -1025,20 +1057,11 @@ function observations() {
   ].filter(Boolean));
 }
 $("compare-history").onclick = () => {
-  if (!state.conclusion.trim()) return;
-  state.historyRead = true;
-  save();
+  state.historyRead = !state.historyRead;
   renderClosingEvidence();
-  nav.reveal("historical-outcome");
+  if (state.historyRead) nav.reveal("historical-outcome");
 };
 $("export-notes").onclick = () => {
-  const invalid = $("cuaderno").querySelector('input[type="number"]:invalid');
-  if (invalid) {
-    invalid.focus();
-    invalid.reportValidity();
-    notify("Revisa el valor numérico indicado antes de descargar el cuaderno.");
-    return;
-  }
   const lines = [
     "FRANCK–HERTZ · CUADERNO DE CAMPO",
     "",
@@ -1091,16 +1114,14 @@ $("export-notes").onclick = () => {
         fmt(r.voltage[p.a]) +
         " V · B " +
         fmt(r.voltage[p.b]) +
-        " V · ΔV anotado " +
-        (p.interval || "—") +
-        " V · " +
+        " V · " + describeInterval(p) + " · " +
         p.note,
     );
   });
   lines.push(
     "",
-    "Energía estimada: " + (state.estimate || "—") + " eV",
-    "Incertidumbre: " + (state.uncertainty || "—") + " eV",
+    "Energía estimada: " + (state.estimate ? $("estimate").selectedOptions[0].text : "—"),
+    "Incertidumbre (cota): " + (state.uncertainty ? $("uncertainty").selectedOptions[0].text : "—"),
     "",
     $("conclusion").labels[0].textContent.trim(),
     state.conclusion,
@@ -1123,7 +1144,7 @@ async function loadGuide() {
     document.head.append(doc.getElementById("guide-typography"));
     $("guide-body").replaceChildren(...doc.querySelector("main").children);
     $("guide-body").querySelector("details").open = false;
-    $("guide-epilogue").hidden = !state.historyRead || !state.conclusion.trim();
+    $("guide-epilogue").hidden = false;
     nav.guideReady();
   } catch {
     const a = document.createElement("a");
@@ -1143,4 +1164,12 @@ fillRunSelectors();
 renderBank();
 renderCal();
 const nav = createNavigation(state.page, showPage, manualStep);
+$("restart").onclick = () => $("reset-dialog").showModal();
+$("cancel-reset").onclick = () => $("reset-dialog").close();
+$("confirm-reset").onclick = () => {
+  pending = null;
+  clearTimeout(waitTimer);
+  cancelAnimationFrame(replayFrame);
+  nav.restart();
+};
 loadGuide();

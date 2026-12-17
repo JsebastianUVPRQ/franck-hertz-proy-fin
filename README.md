@@ -1,6 +1,6 @@
 # Franck–Hertz · Laboratorio virtual
 
-Aplicación Streamlit en español para estudiar las colisiones de electrones con vapor de mercurio. El recorrido parte de la hipótesis histórica, pasa por la calibración del picoamperímetro y termina con una estimación de energía obtenida de corridas propias.
+Aplicación Streamlit en español para estudiar las colisiones de electrones con vapor de mercurio. La práctica autónoma propone seis etapas de acceso libre: problema histórico, montaje y modelo, predicción, medición, inferencia y contraste.
 
 ## Ejecutar
 
@@ -11,14 +11,14 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-Abre la dirección local que indica Streamlit. Python calcula el transporte electrónico, la calibración y las lecturas. El componente web dibuja el tubo y los gráficos, responde a los cursores y conserva el cuaderno en la pestaña. Las fuentes, el material visual y la guía se sirven con la aplicación.
+Abre la dirección local que indica Streamlit. Python calcula el transporte electrónico, la calibración y las lecturas. El componente web dibuja el tubo y los gráficos, responde a los cursores y mantiene el cuaderno en memoria mientras navegas entre etapas. Cerrar o recargar inicia una práctica vacía. «Reiniciar práctica» permite hacerlo en cualquier momento con confirmación. Para conservar resultados, descarga el cuaderno y el CSV antes de salir. Las fuentes, el material visual y la guía se sirven con la aplicación.
 
 ## Primera medición
 
 1. Escribe tu predicción en Exploración. En el tubo, desconecta el colector, toma doce lecturas de cero, corrige el promedio y verifica el ajuste con otra serie.
 2. Conecta el colector y toca la fuente aceleradora. Mide a dos voltajes para situar los dos primeros puntos.
 3. Recorre de 0 a 30 V a 175 °C, con frenado de 1,6 V y paso de 0,2 V. Delimita una caída en tu curva y consulta la rejilla.
-4. Elige tres mínimos vecinos para medir dos intervalos. Calcula la separación y estima su incertidumbre. Puedes anotar por qué un valle resulta ilegible.
+4. Marca tres mínimos vecinos para medir dos intervalos. En el cuaderno, selecciona las separaciones que usarás, elige una de ellas o su media para estimar la energía y escoge la cota de incertidumbre que justifiquen tus marcas. Puedes excluir un tramo y anotar por qué resulta ilegible.
 5. Repite la referencia, enfría a 35 °C y luego explora hasta 55 V a 175 °C. En el cuaderno, explica qué respalda tu conclusión y dónde deja de sostenerse.
 6. Contrasta tu interpretación con la historia y descarga las muestras en CSV y el cuaderno de campo.
 

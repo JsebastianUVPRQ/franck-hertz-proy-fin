@@ -22,9 +22,11 @@
           <button data-go="banco"><i data-icon="sliders"></i>Simulador</button>
           <button data-go="cuaderno"><i data-icon="notebook"></i>Cuaderno</button>
         </nav>
+        <button class="text-btn route-link" data-go="inicio" data-anchor="recorrido">Recorrido</button>
         <button class="guide-link" data-go="guia" aria-label="Guía y modelo">
           <i data-icon="book"></i><span>Guía y modelo</span>
         </button>
+        <button id="restart" class="guide-link restart" aria-label="Reiniciar práctica" title="Reiniciar práctica"><i data-icon="history"></i><span>Reiniciar práctica</span></button>
       </div>
     </header>
     <main id="contenido" tabindex="0" aria-label="Contenido del laboratorio">
@@ -39,7 +41,7 @@
               <strong>Berlín, 1914.</strong> James Franck y Gustav Hertz hacen pasar electrones por vapor de mercurio. Quieren averiguar qué ocurre cuando un electrón choca con un átomo. Desde fuera del tubo pueden variar un voltaje y leer una corriente. Tú vas a reconstruir cómo esas dos lecturas permitieron investigar el interior del átomo.
             </p>
             <div class="actions">
-              <button class="primary" data-go="hipotesis">Formular mi predicción</button>
+              <button class="primary" data-go="inicio" data-anchor="recorrido">Comenzar el recorrido</button>
               <button class="secondary" data-go="banco"><i data-icon="sliders"></i>Abrir el simulador</button>
             </div>
           </div>
@@ -62,56 +64,20 @@
             </figcaption>
           </figure>
         </div>
-        <div class="wrap predict" id="hipotesis">
-          <div>
-            <div class="eyebrow"><span class="rule"></span>Escena 1 de 6 · Pregunta inicial</div>
-            <h2>Si aceleras más los electrones, ¿esperas que lleguen más al colector en todo el recorrido?</h2>
-            <p>
-              Dibuja mentalmente la curva sobre estos ejes. Escribe qué esperas observar y por qué. Volverás a leer tu predicción junto a tus propias medidas.
-            </p>
-            <div
-              class="empty-axes"
-              role="img"
-              aria-label="Ejes vacíos de corriente en función del voltaje"
-            >
-              <span>Corriente (pA)</span><span>Voltaje (V)</span>
-            </div>
-          </div>
-          <div class="pred-form">
-            <label for="prediction">Tu predicción</label
-            ><textarea id="prediction" required rows="3" placeholder="Espero que la corriente…"></textarea
-            ><button class="primary" id="after-prediction" data-go="banco">Poner a prueba mi predicción</button>
-          </div>
-        </div>
-        <div class="wrap itinerary">
-          <div class="section-line">
-            <div>
-              <div class="eyebrow"><span class="rule"></span>Protocolo de laboratorio</div>
-              <h2>Recorrido experimental</h2>
-            </div>
-            <button class="text-btn" data-go="historia">Contexto histórico</button>
-          </div>
-          <div class="chapter-grid">
-            <button class="chapter chapter-a" data-go="hipotesis">
-              <span class="chapter-top"><i data-icon="orbit"></i><span>01 / Hipótesis</span></span
-              ><strong>Antes del choque</strong
-              ><span>Conoce la pregunta de 1914 y deja por escrito qué esperas medir.</span
-              ><b>Formular predicción</b>
-            </button>
-            <button class="chapter chapter-b" data-go="banco">
-              <span class="chapter-top"><i data-icon="pulse"></i><span>02 / Medición</span></span
-              ><strong>Dentro del tubo</strong
-              ><span>Calibra el instrumento y registra la corriente punto por punto.</span
-              ><b>Operar el montaje</b>
-            </button>
-            <button class="chapter chapter-c" data-go="cuaderno">
-              <span class="chapter-top"><i data-icon="notebook"></i><span>03 / Análisis</span></span
-              ><strong>Del dato al átomo</strong
-              ><span>Compara corridas, mide los intervalos y defiende tu conclusión.</span
-              ><b>Abrir el cuaderno</b>
-            </button>
-          </div>
-        </div>
+
+        <section class="wrap route-map" id="recorrido" aria-labelledby="route-title">
+          <h2 id="route-title">Recorrido de la práctica</h2>
+          <p>¿Cómo se mide una energía atómica con un voltímetro y un picoamperímetro? Sigue estas preguntas en orden o abre la etapa que necesites.</p>
+          <ol class="route-list">
+            <li><button data-go="inicio" data-anchor="historia">El problema de 1914</button></li>
+            <li><button data-go="inicio" data-anchor="modelo">Cómo funciona el tubo</button></li>
+            <li><button data-go="hipotesis">Formular mi predicción</button></li>
+            <li><button data-go="banco">Calibrar y medir</button></li>
+            <li><button data-go="cuaderno" data-anchor="interpretation">Estimar la energía</button></li>
+            <li><button data-go="banco" data-anchor="contrast-title">Contrastar los límites</button></li>
+          </ol>
+          <p id="route-evidence" class="route-evidence"></p>
+        </section>
         <div class="wrap story" id="historia">
           <div class="story-aside">
             <div class="eyebrow"><span class="rule"></span>Contexto histórico</div>
@@ -148,15 +114,48 @@
             >
           </div>
         </div>
+        <section class="wrap mechanism" id="modelo" aria-labelledby="model-title">
+          <h2 id="model-title">Del choque a la corriente</h2>
+          <p>El cátodo emite electrones. La rejilla los acelera a través del vapor de mercurio. Tras la rejilla, un campo opuesto selecciona cuáles llegan al colector. La lectura en picoamperios mide la carga que llega por unidad de tiempo.</p>
+          <div class="model-grid">
+            <article><h3>Acelerar</h3><p>Al atravesar una diferencia de potencial efectiva <i>U</i>, un electrón gana energía cinética <span class="tex">\Delta K=eU</span>. Al pasar por 1 V gana 1 eV. Aquí <i>e</i> es la magnitud de su carga.</p></article>
+            <article><h3>Transferir energía</h3><p>En un choque elástico la energía interna del átomo permanece igual. En una excitación el átomo pasa a otro nivel ligado y el electrón incidente pierde la diferencia de energía. En una ionización se libera un electrón del átomo.</p></article>
+            <article><h3>Seleccionar</h3><p>En el caso ideal llega al colector un electrón cuya energía longitudinal cumple <span class="tex">K_\parallel &gt; eV_r</span>. Si excita un átomo poco antes de la rejilla, puede quedarle poca energía para superar el frenado. Si menos electrones llegan por segundo, la corriente cae.</p></article>
+          </div>
+          <details><summary>Seguir la energía a lo largo del tubo</summary><p>Para un campo uniforme, a una distancia <i>x</i> del cátodo y tras <i>k</i> excitaciones, <span class="tex">K(x,k)=K_0+eUx/L-kE_{\rm exc}</span>. El motor supone un canal de excitación de energía fija y suaviza la transmisión cerca del umbral de frenado. Con la curva estimarás la energía incorporada al modelo. Franck y Hertz midieron en un tubo real.</p></details>
+          <div class="actions"><button class="text-btn" data-go="hipotesis">Pasar a la predicción</button><button class="text-btn" data-model-return data-return hidden>Volver al simulador</button></div>
+        </section>
+        <div class="wrap predict" id="hipotesis">
+          <div>
+            <div class="eyebrow"><span class="rule"></span>Predicción para el cuaderno</div>
+            <h2>Si aceleras más los electrones, ¿esperas que lleguen más al colector en todo el recorrido?</h2>
+            <p>
+              Mantén fijos el horno y el frenado. Compara un electrón que llega a la rejilla sin excitar átomos con otro que acaba de ceder energía. Dibuja mentalmente la curva sobre estos ejes. Escribe qué esperas observar y por qué. Volverás a leer tu predicción junto a tus propias medidas.
+            </p>
+            <div
+              class="empty-axes"
+              role="img"
+              aria-label="Ejes vacíos de corriente en función del voltaje"
+            >
+              <span>Corriente (pA)</span><span>Voltaje (V)</span>
+            </div>
+          </div>
+          <div class="pred-form">
+            <label for="prediction">Tu predicción</label
+            ><textarea id="prediction" required rows="3" placeholder="Espero que la corriente…"></textarea
+            ><button class="primary" id="after-prediction" data-go="banco">Poner a prueba mi predicción</button>
+          </div>
+        </div>
 
       </section>
 
       <section class="page wrap internal" id="banco" hidden>
-        <div class="eyebrow"><span class="rule"></span>02 / Medición</div>
+        <div class="eyebrow"><span class="rule"></span>Medición</div>
         <div class="section-line">
           <div>
             <h1>Simulador de <span class="experiment-name">Franck–Hertz</span></h1>
           </div>
+          <button class="text-btn" id="bank-model" data-go="inicio" data-anchor="modelo">Revisar el modelo del tubo</button>
           <button class="secondary" data-go="guia" data-manual="auto"><i data-icon="book"></i>Miniguía</button>
         </div>
         <section class="procedure-band" aria-labelledby="procedure-title">
@@ -360,7 +359,7 @@
           <div>
             <h3 id="contrast-title">¿Cuándo desaparece la evidencia?</h3>
             <p>
-              <b>Repetición.</b> Sin cambiar los ajustes, ¿se repite tu medida?<br><b>Horno a 35 °C.</b> ¿Qué ocurre cuando hay menos colisiones?<br><b>Barrido hasta 55 V a 175 °C.</b> ¿Qué puedes afirmar cuando el medidor alcanza su tope? Cada preparación conserva las corridas anteriores.
+              <b>Repetición.</b> Sin cambiar los ajustes, ¿se repite tu medida?<br><b>Horno a 35 °C.</b> ¿Qué ocurre cuando hay menos colisiones?<br><b>Barrido hasta 55 V a 175 °C.</b> Cuando el medidor llega a 200 pA, el registro indica el límite de escala. ¿Qué información se pierde allí? Cada preparación conserva las corridas anteriores.
             </p>
             <div class="actions" id="contrast-actions">
               <button class="secondary" data-prepare="reference">Preparar referencia</button>
@@ -373,7 +372,7 @@
       </section>
 
       <section class="page wrap internal" id="cuaderno" hidden>
-        <div class="eyebrow"><span class="rule"></span>03 / Análisis</div>
+        <div class="eyebrow"><span class="rule"></span>Análisis</div>
         <div class="section-line">
           <div>
             <h1>Cuaderno de campo</h1>
@@ -420,23 +419,16 @@
             con <span class="tex">\Delta E \approx e\,\Delta V</span>. ¿Tu evidencia
             permite distinguir una periodicidad?
           </p>
+          <details><summary>Justificar el valor y la incertidumbre</summary>
+            <p>Anota el voltaje de cada mínimo y el intervalo de posiciones que admite su anchura. Compara esta ambigüedad con el paso de voltaje y con una segunda corrida. El ruido vertical se mide en pA y la incertidumbre de posición en V.</p>
+            <p>Con tres mínimos consecutivos, la separación media es <span class="tex">(V_3-V_1)/2</span>. La posición central se cancela. Para errores independientes en los extremos, <span class="tex">u(\overline{\Delta V})=\sqrt{u(V_1)^2+u(V_3)^2}/2</span>. Explica cómo estimaste cada incertidumbre.</p>
+            <p>Con más mínimos, representa sus posiciones frente al número de orden y ajusta <span class="tex">V_n=a+bn</span>. La pendiente <i>b</i> estima la separación y el intercepto recoge desplazamientos comunes. Revisa los residuos antes de defender una única separación.</p>
+          </details>
           <div class="two">
-            <label for="estimate"
-              >Energía estimada (eV)<input
-                type="number"
-                id="estimate"
-                min="0"
-                step="any"
-                placeholder="Tu estimación" /></label
-            ><label for="uncertainty"
-              >Incertidumbre estimada (eV)<input
-                type="number"
-                id="uncertainty"
-                min="0"
-                step="any"
-                placeholder="Tu incertidumbre"
-            /></label>
+            <label for="estimate">Energía estimada (eV)<select id="estimate"></select></label>
+            <label for="uncertainty">Incertidumbre estimada (eV)<select id="uncertainty"></select></label>
           </div>
+          <p class="small">Elige un intervalo medido o la media de los intervalos incluidos en una corrida. Las cotas suponen que puedes situar cada mínimo a medio paso o a un paso de voltaje de tu marca. En la media, un mínimo compartido se cancela. Si el valle es más ambiguo, puedes excluir el tramo y explicar el motivo.</p>
           <label for="conclusion">¿Qué separación sostienen tus medidas? Cita una corrida que respalde tu interpretación y un tramo donde el frío o la saturación limiten lo que puedes afirmar.</label
           ><textarea
             id="conclusion"
@@ -452,7 +444,7 @@
             <a href="https://meetings-archive.aps.org/apr/2013/t15/3" target="_blank" rel="noreferrer">Reconstrucción histórica de la APS</a>
           </div>
           <div class="panel-foot">
-            <span class="small">Se guarda en esta pestaña.</span
+            <span class="small">La práctica se borra al cerrar o recargar. Descarga el cuaderno para conservar una copia.</span
             ><button id="export-notes" class="secondary">
               <i data-icon="download"></i>Descargar cuaderno
             </button>
@@ -499,6 +491,11 @@
         </div>
       </footer>
     </main>
+    <dialog id="reset-dialog" aria-labelledby="reset-title">
+      <h2 id="reset-title">¿Reiniciar práctica?</h2>
+      <p>Se borrarán tus mediciones y las notas del cuaderno. Volverás al inicio con los controles en sus valores iniciales.</p>
+      <div class="actions"><button class="secondary" id="cancel-reset" autofocus>Cancelar</button><button class="primary" id="confirm-reset">Borrar y empezar de nuevo</button></div>
+    </dialog>
     <dialog id="cal-dialog" aria-labelledby="cal-title">
       <div class="panel-head">
         <h2 id="cal-title">Calibración del cero</h2>

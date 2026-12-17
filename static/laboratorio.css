@@ -722,6 +722,9 @@ legend {
 .two {
   margin-bottom: 12px;
 }
+#cuaderno .two > label {
+  min-width: 0;
+}
 .wide {
   width: 100%;
   margin-top: 8px;
@@ -1446,3 +1449,23 @@ input::placeholder {
 
 .tube-instruction { flex-basis: 100%; }
 #tube { cursor: pointer; }
+
+.route-map, .mechanism { padding-block: clamp(24px, 4vw, 56px); border-top: 1px solid var(--line); }
+.route-map > p, .mechanism > p, .mechanism details { max-width: 72ch; }
+.route-list, .model-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,230px),1fr)); gap: 12px; }
+.route-list { padding: 0; list-style: none; counter-reset: stage; }
+.route-list li { counter-increment: stage; }
+.route-list button { border: 1px solid var(--line); border-radius: 7px; width: 100%; text-align: left; padding: 14px; }
+.route-list button::before { content: counter(stage) "  /  "; color: var(--mint); }
+.route-evidence { color: var(--mint); }
+.model-grid article { padding: 16px; border-left: 2px solid var(--line); }
+.mechanism details, #cuaderno details { margin-block: 1rem; }
+.mechanism summary, #cuaderno summary { cursor: pointer; }
+@media (max-width: 950px) {
+  .top-inner { gap: 6px; }
+  .top .brand > span:last-child, .top .guide-link:not(.restart) span { display: none; }
+  .top .guide-link { padding: 8px; min-width: 44px; justify-content: center; }
+}
+@media (orientation: landscape) and (min-width: 520px) and (max-width: 640px) and (max-height: 500px) {
+  .top .restart span { display: none; }
+}
